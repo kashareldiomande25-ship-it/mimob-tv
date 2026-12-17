@@ -73,6 +73,15 @@ python iptv.py servir --port 8080      # serveur local : http://localhost:8080/
 python -m unittest discover -s tests   # tests
 ```
 
+## Une chaîne passe sur l'iPhone mais pas sur la télé ?
+
+- La page choisit le meilleur lecteur selon l'appareil (lecteur d'Apple sur
+  iPhone, hls.js sur la télé Android) et essaie l'autre en cas d'échec.
+- Si une chaîne ne passe toujours pas, le bouton « ▶ Ouvrir dans un lecteur
+  vidéo » l'envoie à VLC (à installer depuis le Play Store de la télé).
+- Le test « 📍 Tester depuis chez moi » lancé sur la télé est retenu par la
+  télé seule : il cache sur la télé les chaînes que la télé ne lit pas.
+
 ## Limites
 
 - Pluto TV, Rakuten TV et Samsung TV Plus ne sont officiellement proposés que

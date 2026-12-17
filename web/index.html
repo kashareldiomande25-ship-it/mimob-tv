@@ -43,6 +43,10 @@
   video { flex:1; width:100%; min-height:0; background:#000; }
   #etat { padding:.6rem 1rem; background:var(--panneau); color:var(--doux); min-height:2.6rem; }
   #etat.erreur { color:#ffb4a8; }
+  #lecteur-externe { display:inline-block; margin:.6rem 1rem; padding:.6rem 1rem; border-radius:.4rem;
+    background:var(--panneau); color:inherit; text-decoration:none; border:2px solid transparent; }
+  #lecteur-externe:focus { border-color:#fff; outline:none; }
+  #lecteur-externe[hidden] { display:none; }
   #essais { position:fixed; left:-10px; top:-10px; width:2px; height:2px; overflow:hidden; opacity:0; pointer-events:none; }
   @media (max-width: 720px) {
     main { flex-direction:column-reverse; }
@@ -72,6 +76,7 @@
   <section>
     <video id="video" controls autoplay playsinline></video>
     <div id="etat" role="status">Choisissez une chaîne (flèches haut/bas puis OK sur la télécommande).</div>
+    <a id="lecteur-externe" hidden href="#">▶ Ouvrir dans un lecteur vidéo (VLC…)</a>
   </section>
 </main>
 <div id="essais" aria-hidden="true"></div>
@@ -80,6 +85,7 @@
 (() => {
   const video = document.getElementById("video");
   const etat = document.getElementById("etat");
+  const lecteurExterne = document.getElementById("lecteur-externe");
   const liste = document.getElementById("liste");
   const panneau = document.getElementById("test");
   const testTexte = document.getElementById("testTexte");
@@ -96,7 +102,44 @@
   let resultats = {};                          // nom -> "ok" | "ko" | "na"
   let testEnCours = false;
 
-  const natif = () => video.canPlayType("application/vnd.apple.mpegurl") !== "";
+  // iPhone/iPad/Mac : le lecteur natif d'Apple est le meilleur. Ailleurs (télé Android,
+  // TV Bro…), le lecteur natif lit mal le HLS : on passe d'abord par hls.js.
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const android = /Android/.test(navigator.userAgent);
+  const peutNatif = el => el.canPlayType("application/vnd.apple.mpegurl") !== "";
+  const peutHls = () => !!(window.Hls && Hls.isSupported());
+  function modes(el) {
+    const m = [];
+    if (apple && peutNatif(el)) m.push("natif");
+    if (peutHls()) m.push("hls");
+    if (!m.includes("natif") && peutNatif(el)) m.push("natif");
+    if (!m.length) m.push("natif");
+    return m;
+  }
+  // Branche un flux sur un élément vidéo ; renvoie une fonction qui le débranche.
+  function brancher(el, url, mode, ok, ko, reglages) {
+    let h = null, fini = false;
+    const fin = f => () => { if (!fini) { fini = true; f(); } };
+    const succes = fin(ok), echec = fin(ko);
+    el.onloadeddata = succes;
+    el.onplaying = succes;
+    el.onerror = echec;
+    if (mode === "hls") {
+      h = new Hls(reglages);
+      h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) echec(); });
+      h.loadSource(url);
+      h.attachMedia(el);
+    } else {
+      el.src = url;
+    }
+    el.play().catch(() => {});
+    return () => {
+      fini = true;
+      el.onloadeddata = el.onplaying = el.onerror = null;
+      if (h) h.destroy();
+      el.removeAttribute("src"); el.load();
+    };
+  }
   const nonSecurise = url => location.protocol === "https:" && url.startsWith("http://");
 
   function message(texte, erreur = false) {
@@ -115,30 +158,29 @@
     liste.querySelectorAll("[aria-current]").forEach(b => b.removeAttribute("aria-current"));
     bouton.setAttribute("aria-current", "true");
     localStorage.setItem("mimob-tv-derniere", chaine.url);
-    if (hls) { hls.destroy(); hls = null; }
+    if (hls) { hls(); hls = null; }
+    lecteurExterne.hidden = true;
     if (nonSecurise(chaine.url)) {
       message(chaine.nom + " : flux non sécurisé, illisible dans le navigateur. Elle fonctionne dans l'application IPTV.", true);
       video.removeAttribute("src"); video.load();
       return;
     }
     message("Chargement de " + chaine.nom + "…");
-    const echec = () => message(chaine.nom + " ne peut pas être lue ici (chaîne hors ligne ou bloquée par le navigateur). Essayez dans l'application IPTV.", true);
-    if (natif()) {
-      video.src = chaine.url;
-      video.onloadedmetadata = () => message("En direct : " + chaine.nom);
-      video.onerror = echec;
-      video.play().catch(() => {});
-    } else if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({ manifestLoadingMaxRetry: 2 });
-      hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); message("En direct : " + chaine.nom); });
-      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { echec(); hls.destroy(); hls = null; } });
-      hls.loadSource(chaine.url);
-      hls.attachMedia(video);
-    } else {
-      video.src = chaine.url;
-      video.onerror = echec;
-      video.play().catch(() => {});
-    }
+    const essais = modes(video);
+    const essayer = i => {
+      hls = brancher(video, chaine.url, essais[i],
+        () => message("En direct : " + chaine.nom),
+        () => {
+          if (i + 1 < essais.length) { hls(); essayer(i + 1); return; }
+          message(chaine.nom + " ne peut pas être lue dans ce navigateur (chaîne hors ligne ou bloquée).", true);
+          if (android) {
+            lecteurExterne.href = "intent:" + chaine.url + "#Intent;action=android.intent.action.VIEW;type=application/x-mpegURL;end";
+            lecteurExterne.hidden = false;
+          }
+        },
+        { manifestLoadingMaxRetry: 2 });
+    };
+    essayer(0);
   }
 
   function afficher() {
@@ -232,30 +274,24 @@
       const essai = document.createElement("video");
       essai.muted = true; essai.playsInline = true; essai.preload = "auto";
       document.getElementById("essais").append(essai);
-      let h = null, fini = false;
+      let fini = false;
+      const essais = modes(essai);
+      let debrancher = () => {};
       const terminer = r => {
         if (fini) return;
         fini = true;
         clearTimeout(minuterie);
-        if (h) h.destroy();
-        essai.removeAttribute("src"); essai.load(); essai.remove();
+        debrancher();
+        essai.remove();
         resoudre(r);
       };
       const minuterie = setTimeout(() => terminer("ko"), delai);
-      essai.addEventListener("loadeddata", () => terminer("ok"));
-      essai.addEventListener("playing", () => terminer("ok"));
-      essai.addEventListener("error", () => terminer("ko"));
-      if (essai.canPlayType("application/vnd.apple.mpegurl")) {
-        essai.src = c.url;
-      } else if (window.Hls && Hls.isSupported()) {
-        h = new Hls({ manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, fragLoadingMaxRetry: 1 });
-        h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) terminer("ko"); });
-        h.loadSource(c.url);
-        h.attachMedia(essai);
-      } else {
-        essai.src = c.url;
-      }
-      essai.play().catch(() => {});
+      const essayer = i => {
+        debrancher = brancher(essai, c.url, essais[i], () => terminer("ok"),
+          () => { if (i + 1 < essais.length) { debrancher(); essayer(i + 1); } else terminer("ko"); },
+          { manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, fragLoadingMaxRetry: 1 });
+      };
+      essayer(0);
     });
   }
 
