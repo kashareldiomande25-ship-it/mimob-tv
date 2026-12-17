@@ -311,11 +311,12 @@ def construire(config: dict, verifier: bool = True, telecharge=telecharger, test
             if not liste:
                 absentes.append(chaine["nom"])
                 continue
-            a_tester.append(({**chaine, "groupe": groupe["nom"]}, liste))
+            a_tester.append(({**chaine, "groupe": groupe["nom"],
+                              "_distance": groupe.get("tester_a_distance", True)}, liste))
 
     def choisir(paire):
         chaine, liste = paire
-        if not verifier:
+        if not verifier or not chaine["_distance"]:
             return chaine, liste[0]
         douteux = None
         for e in liste[:4]:

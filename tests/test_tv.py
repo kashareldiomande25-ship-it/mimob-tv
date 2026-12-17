@@ -115,6 +115,13 @@ class Selection(unittest.TestCase):
         self.assertEqual(chaines[0]["url"], "https://rti.example.ci/live.m3u8")
         self.assertIn("France 24 (hors ligne)", absentes)
 
+    def test_groupe_sans_test_a_distance(self):
+        config = json.loads(json.dumps(CONFIG))
+        config["groupes"][0]["tester_a_distance"] = False
+        chaines, absentes = iptv.construire(config, verifier=True, telecharge=faux_telechargement, test=lambda e: iptv.MORT)
+        self.assertEqual([c["nom"] for c in chaines], ["RTI 1", "Ma chaîne"])
+        self.assertIn("France 24 (hors ligne)", absentes)
+
     def test_verification_passe_au_flux_suivant(self):
         test = lambda e: "lent" in e["url"]  # noqa: E731
         chaines, absentes = iptv.construire(CONFIG, verifier=True, telecharge=faux_telechargement, test=test)

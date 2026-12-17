@@ -6,6 +6,8 @@
   "groupes": [
     {
       "nom": "Côte d'Ivoire",
+      "_note": "Pas de test depuis les États-Unis pour ce groupe : seul le test « depuis chez moi » le trie.",
+      "tester_a_distance": false,
       "chaines": [
         {"id": "RTI1.ci", "nom": "RTI 1"},
         {"id": "RTI2.ci", "nom": "RTI 2"},
