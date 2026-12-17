@@ -95,6 +95,23 @@
       ]
     },
     {
+      "nom": "Documentaires et nature",
+      "listes": ["fr_pluto"],
+      "_note": "Pas de National Geographic ni Discovery : elles sont payantes. Voici les équivalents gratuits.",
+      "chaines": [
+        {"id": "NatureTime.ca@France", "nom": "Nature Time"},
+        {"id": "PlutoTVAnimaux.de@FR", "nom": "Pluto TV Animaux"},
+        {"titre_source": "Space Live", "nom": "Space Live (espace)"},
+        {"id": "PlutoTVHistoire.de@FR", "nom": "Pluto TV Histoire"},
+        {"titre_source": "C'est pas sorcier", "nom": "C'est pas sorcier"},
+        {"id": "VoyagesSaveurs.es@FR", "nom": "Voyages & Saveurs"},
+        {"titre_source": "Echappées Belles & Co", "nom": "Échappées belles"},
+        {"titre_source": "Travelxp France", "nom": "Travelxp (voyages)", "listes": ["fr_rakuten"]},
+        {"titre_source": "Mayday: Catastrophe Aérienne", "nom": "Mayday : catastrophes aériennes"},
+        {"id": "InWonder.nl@SD", "nom": "InWonder (nature sans paroles)", "listes": ["ca_samsung"], "sources": ["amagi.tv"]}
+      ]
+    },
+    {
       "nom": "Dessins animés",
       "listes": ["fr_pluto"],
       "chaines": [
@@ -127,6 +144,16 @@
       ]
     },
     {
+      "nom": "Ados",
+      "listes": ["fr_pluto"],
+      "_note": "Séries pour les adolescents.",
+      "chaines": [
+        {"titre_source": "Pluto TV Teen", "nom": "Pluto TV Teen"},
+        {"titre_source": "iCarly TV", "nom": "iCarly"},
+        {"titre_source": "Degrassi", "nom": "Degrassi"}
+      ]
+    },
+    {
       "nom": "Films 24h/24",
       "listes": ["fr_pluto"],
       "chaines": [
@@ -152,10 +179,7 @@
         {"id": "PlutoTVComedie.de@FR", "nom": "Pluto TV Comédie"},
         {"id": "PlutoTVComediesCultes.de@FR", "nom": "Pluto TV Comédies Cultes"},
         {"id": "PlutoTVAventure.de@FR", "nom": "Pluto TV Aventure"},
-        {"id": "PlutoTVAnimaux.de@FR", "nom": "Pluto TV Animaux"},
-        {"id": "PlutoTVHistoire.de@FR", "nom": "Pluto TV Histoire"},
         {"id": "PlutoTVCuisine.de@FR", "nom": "Pluto TV Cuisine"},
-        {"titre_source": "C'est pas sorcier", "nom": "C'est pas sorcier"},
         {"titre_source": "INA Ardivision", "nom": "INA", "listes": ["fr_rakuten"]},
         {"titre_source": "FilmRise Séries France", "nom": "FilmRise Séries", "listes": ["fr_rakuten"]},
         {"id": "FrequenceNovelas.fr", "nom": "Fréquence Novelas", "listes": ["fr_rakuten"]},

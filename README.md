@@ -42,6 +42,10 @@ remarche revient. Un test où presque tout échoue (connexion coupée) est ignor
   Samsung TV Plus : dessins animés (Bob l'éponge, Schtroumpfs, Tortues
   Ninja…, TiVi5Monde, Pokémon, Caillou, Wasabi), musique (Trace Urban, Trace Sport Stars…),
   W9 (flux officiel, souvent réservé à la France), films 24h/24 et séries.
+- **Documentaires et nature** (gratuits) : Nature Time, Pluto TV Animaux,
+  Space Live, C'est pas sorcier, Échappées belles, Travelxp, InWonder…
+  National Geographic, Nat Geo Wild et Discovery sont payantes : pas dedans.
+- **Ados** : Pluto TV Teen, iCarly, Degrassi.
 - **RTI Play** : en haut de la liste, des liens vers le site officiel gratuit
   de la RTI pour RTI 1, RTI 2 et La 3, et vers l'appli RTI Play (Play Store
   pour la télé, App Store pour l'iPhone).
