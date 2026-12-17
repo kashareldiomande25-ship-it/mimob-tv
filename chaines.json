@@ -18,7 +18,38 @@
         {"id": "IvoireChannel.ci", "nom": "Ivoire Channel"},
         {"id": "AfrocultureTV.ci", "nom": "Afroculture TV"},
         {"id": "MiracleTVPlus.ci", "nom": "Miracle TV+"},
-        {"id": "EcclesiaTV.ci", "nom": "Ecclesia TV"}
+        {"id": "EcclesiaTV.ci", "nom": "Ecclesia TV"},
+        {"id": "ChampionTV.ci", "nom": "Champion TV"},
+        {"id": "ExploitsTV.ci", "nom": "Exploits TV"},
+        {"id": "BenieTV.ci", "nom": "Benie TV"},
+        {"id": "GuideLoveTV.ci", "nom": "Guide Love TV"},
+        {"id": "LMTVFrench.ci", "nom": "LMTV"},
+        {"id": "RTVC.ci", "nom": "RTVC"},
+        {"id": "A12TV.ci", "nom": "A12 TV"},
+        {"id": "NovelaChannel.ci", "nom": "Novela Channel"},
+        {"id": "SerieMax.ci", "nom": "Serie Max"},
+        {"id": "AfroMagicChannel.ci", "nom": "Afro Magic Channel"},
+        {"id": "NTV.ci", "nom": "NTV"}
+      ]
+    },
+    {
+      "nom": "Sport",
+      "chaines": [
+        {"id": "Africa24Sport.fr", "nom": "Africa 24 Sport"},
+        {"id": "FIFAPlus.uk@French", "nom": "FIFA+ (français)", "sources": ["wurl.com"]},
+        {"id": "FIFAPlus.uk@English", "nom": "FIFA+ (anglais)", "sources": ["wurl.com", "jmp2.uk"]},
+        {"id": "RedBullTV.at", "nom": "Red Bull TV", "sources": ["rbmn-live.akamaized.net", "wurl.com"]},
+        {"id": "RealMadridTV.es@SD", "nom": "Real Madrid TV", "sources": ["rmtv.akamaized.net"]},
+        {"id": "RealMadridTVEnglish.es", "nom": "Real Madrid TV (anglais)", "sources": ["rmtv.akamaized.net"]},
+        {"id": "EurovisionSport.uk", "nom": "Eurovision Sport", "sources": ["amagi.tv"]},
+        {"id": "CBSSportsGolazoNetwork.us", "nom": "CBS Sports Golazo (football)", "sources": ["dai.google.com"]},
+        {"id": "NBCSportsNOW.us", "nom": "NBC Sports NOW"},
+        {"id": "CRTVSportsandEntertainment.cm", "nom": "CRTV Sports (Cameroun)"},
+        {"id": "DAZNCombat.uk", "nom": "DAZN Combat", "listes": ["fr_pluto"]},
+        {"titre_source": "UFC", "nom": "UFC", "listes": ["fr_pluto"]},
+        {"titre_source": "WPT", "nom": "WPT (poker)", "listes": ["fr_pluto"]},
+        {"titre_source": "MODUS Super Series Darts", "nom": "Fléchettes (MODUS)", "listes": ["fr_pluto"]},
+        {"titre_source": "Pluto TV Snooker 900", "nom": "Snooker", "listes": ["fr_pluto"]}
       ]
     },
     {
@@ -37,8 +68,7 @@
       "nom": "Culture",
       "chaines": [
         {"id": "arte.fr", "nom": "Arte", "sources": ["artesimulcast.akamaized.net"]},
-        {"id": "TV5MONDEChefs.fr", "nom": "TV5Monde Chefs"},
-        {"id": "Africa24Sport.fr", "nom": "Africa 24 Sport"}
+        {"id": "TV5MONDEChefs.fr", "nom": "TV5Monde Chefs"}
       ]
     },
     {

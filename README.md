@@ -17,9 +17,26 @@ Avec une application IPTV (TiviMate, SS IPTV, VLC, Kodi…), utilisez plutôt :
 - chaînes : `https://kashareldiomande25-ship-it.github.io/mimob-tv/playlist.m3u`
 - films : `https://kashareldiomande25-ship-it.github.io/mimob-tv/films.m3u`
 
+## Ne garder que les chaînes qui passent chez vous
+
+Les tests automatiques tournent aux États-Unis. Pour savoir ce qui passe
+**en Côte d'Ivoire**, testez depuis chez vous :
+
+1. Sur l'iPhone, dans **Safari**, en Wi-Fi, ouvrez le lien du site.
+2. Touchez **« 📍 Tester depuis chez moi »** et gardez la page ouverte
+   (environ 5 minutes).
+3. À la fin, touchez **« Enregistrer ce tri pour tous mes appareils »**,
+   puis **« Create »** sur la page GitHub qui s'ouvre.
+
+En 3 à 5 minutes, le site et les playlists ne contiennent plus que les chaînes
+qui passent chez vous. Refaites le test de temps en temps : une chaîne qui
+remarche revient. Un test où presque tout échoue (connexion coupée) est ignoré.
+
 ## Ce qu'il y a dedans
 
-- **Chaînes en direct** : Côte d'Ivoire (RTI 1, 7 Info…), infos en français
+- **Chaînes en direct** : Côte d'Ivoire (RTI 1, 7 Info, NTV, Champion TV,
+  Novela Channel, Serie Max…), sport (FIFA+, Red Bull TV, Real Madrid TV,
+  Eurovision Sport, DAZN Combat, UFC…), infos en français
   (France 24, TV5Monde, Africanews, Euronews…), Arte, télévisions publiques
   d'Afrique francophone, et les chaînes gratuites de Pluto TV, Rakuten TV et
   Samsung TV Plus : dessins animés (Bob l'éponge, Schtroumpfs, Tortues

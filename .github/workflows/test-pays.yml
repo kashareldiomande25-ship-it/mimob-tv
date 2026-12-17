@@ -1,0 +1,47 @@
+# Reçoit le résultat du bouton « Tester depuis chez moi » de la page des chaînes,
+# l'enregistre dans pays.json puis republie le site sans les chaînes qui ne passent pas.
+# Seuls les tickets ouverts par le propriétaire du dépôt sont pris en compte.
+name: Enregistrer le test depuis chez moi
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  enregistrer:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      startsWith(github.event.issue.title, 'Test des chaînes')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lire le résultat
+        id: resultat
+        env:
+          CORPS: ${{ github.event.issue.body }}
+        run: |
+          python enregistrer_test.py | tee resume.txt
+      - name: Enregistrer pays.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pays.json
+          git diff --cached --quiet || git commit -m "Test des chaînes depuis chez moi (ticket #${{ github.event.issue.number }})"
+          git push
+      - name: Republier le site et fermer le ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          gh workflow run site.yml --ref main
+          gh issue comment "$NUMERO" --body-file resume.txt
+          gh issue comment "$NUMERO" --body "C'est enregistré. Le site et les playlists seront à jour dans 3 à 5 minutes."
+          gh issue close "$NUMERO"

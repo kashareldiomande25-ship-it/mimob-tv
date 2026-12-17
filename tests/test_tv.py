@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import films  # noqa: E402
 import iptv  # noqa: E402
+import enregistrer_test  # noqa: E402
 
 FLUX_CI = """#EXTM3U
 #EXTINF:-1 tvg-id="RTI1.ci@SD",RTI 1 (720p) [Not 24/7]
@@ -138,7 +139,7 @@ class Configuration(unittest.TestCase):
                 cles.append(c.get("id") or iptv.normaliser_nom(c["titre_source"]))
         self.assertEqual(len(cles), len(set(cles)), "chaîne en double")
         noms = [c["nom"] for g in config["groupes"] for c in g["chaines"]]
-        self.assertFalse([n for n in noms if "boomerang" in n.lower()], "chaîne payante")
+        self.assertFalse([n for n in noms if any(p in n.lower() for p in ("boomerang", "eurosport", "sky sports", "bein", "canal+"))], "chaîne payante")
 
     def test_correspondance_par_nom(self):
         flux = iptv.lire_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="",Bob l\'éponge (720p)\nhttps://jmp2.uk/plu-1.m3u8\n')
@@ -251,6 +252,50 @@ class Films(unittest.TestCase):
         self.assertTrue(config["rayons"])
         for r in config["rayons"]:
             self.assertIn("mediatype:movies", r["requete"])
+
+
+class TestDepuisChezMoi(unittest.TestCase):
+    def test_enregistrement(self):
+        import datetime
+        import tempfile
+        corps = 'Résultat\n\n```json\n{"ko": ["NCI", "RTI 1", "Inconnue", 3], "ok": 10}\n```\n'
+        with tempfile.TemporaryDirectory() as d:
+            sortie = Path(d) / "pays.json"
+            r = enregistrer_test.enregistrer(corps, CONFIG, sortie, datetime.datetime(2026, 12, 17, 9, 0))
+            self.assertEqual(r["ko"], ["NCI", "RTI 1"])
+            self.assertEqual(json.loads(sortie.read_text(encoding="utf-8"))["date"], "2026-12-17 09:00 UTC")
+
+    def test_resultat_aberrant_refuse(self):
+        import tempfile
+        noms = [c["nom"] for g in CONFIG["groupes"] for c in g["chaines"]] + ["Ma chaîne"]
+        corps = "```json\n" + json.dumps({"ko": noms, "ok": 0}) + "\n```"
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            enregistrer_test.enregistrer(corps, CONFIG, Path(d) / "pays.json")
+
+    def test_ticket_sans_resultat(self):
+        with self.assertRaises(ValueError):
+            enregistrer_test.lire_resultat("pas de bloc")
+
+    def test_site_retire_les_chaines_hors_pays(self):
+        import tempfile
+
+        def tout(url):
+            return faux_archive(url) if "archive.org" in url else faux_telechargement(url)
+
+        with tempfile.TemporaryDirectory() as d:
+            pays = Path(d) / "pays.json"
+            pays.write_text(json.dumps({"date": "2026-12-17", "ko": ["RTI 1"]}), encoding="utf-8")
+            anciens = (iptv.lire_config, films.lire_config_films, iptv.PAYS)
+            iptv.lire_config, films.lire_config_films, iptv.PAYS = (lambda: CONFIG), (lambda: CONFIG_FILMS), pays
+            try:
+                iptv.construire_site(Path(d) / "site", verifier=False, telecharge=tout)
+            finally:
+                iptv.lire_config, films.lire_config_films, iptv.PAYS = anciens
+            site = Path(d) / "site"
+            self.assertNotIn("RTI 1", (site / "playlist.m3u").read_text(encoding="utf-8"))
+            chaines = json.loads((site / "chaines.json").read_text(encoding="utf-8"))["chaines"]
+            self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["RTI 1"], True)
+            self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["France 24"], False)
 
 
 class Serveur(unittest.TestCase):

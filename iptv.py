@@ -40,6 +40,7 @@ CONFIG = ICI / "chaines.json"
 PLAYLIST = ICI / "playlist.m3u"
 LECTEUR = ICI / "web" / "index.html"
 PAGE_FILMS = ICI / "web" / "films.html"
+PAYS = ICI / "pays.json"  # résultat du « Test depuis chez moi »
 
 SOURCE_FLUX = "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/{pays}.m3u"
 SOURCE_LOGOS = "https://raw.githubusercontent.com/iptv-org/database/master/data/logos.csv"
@@ -523,11 +524,20 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
     if not chaines and PLAYLIST.exists():
         journal("Aucune chaîne joignable : reprise de la playlist enregistrée.")
         chaines = depuis_playlist(PLAYLIST.read_text(encoding="utf-8"))
-    (sortie / "playlist.m3u").write_text(ecrire_m3u(chaines, config.get("epg", "")), encoding="utf-8")
+    # Chaînes qui ne passent pas chez l'utilisateur (test depuis son appareil) :
+    # retirées des playlists, gardées dans chaines.json pour pouvoir les retester.
+    pays = json.loads(PAYS.read_text(encoding="utf-8")) if PAYS.exists() else {"date": "", "ko": []}
+    ko = set(pays.get("ko", []))
+    gardees = [c for c in chaines if c["nom"] not in ko]
+    if ko:
+        journal(f"Test depuis chez vous du {pays.get('date')} : {len(chaines) - len(gardees)} chaînes retirées")
+    (sortie / "playlist.m3u").write_text(ecrire_m3u(gardees, config.get("epg", "")), encoding="utf-8")
     (sortie / "chaines.json").write_text(json.dumps({
         "titre": config.get("titre", "Mimob TV"),
         "miseAJour": int(time.time()),
-        "chaines": [{k: c[k] for k in ("nom", "groupe", "logo", "url")} for c in chaines],
+        "depot": os.environ.get("GITHUB_REPOSITORY", ""),
+        "testPays": pays.get("date", ""),
+        "chaines": [{**{k: c[k] for k in ("nom", "groupe", "logo", "url")}, "horsPays": c["nom"] in ko} for c in chaines],
     }, ensure_ascii=False), encoding="utf-8")
 
     catalogue = films.charger_catalogue(films.lire_config_films(), telecharge, journal)
@@ -538,7 +548,7 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
     shutil.copy(LECTEUR, sortie / "index.html")
     shutil.copy(PAGE_FILMS, sortie / "films.html")
     (sortie / ".nojekyll").write_text("", encoding="utf-8")
-    bilan = {"chaines": len(chaines), "films": len(catalogue["films"]), "indisponibles": absentes}
+    bilan = {"chaines": len(gardees), "films": len(catalogue["films"]), "indisponibles": absentes}
     journal(f"Site écrit dans {sortie} : {bilan['chaines']} chaînes, {bilan['films']} films")
     journal("Chaînes retirées : " + (", ".join(absentes) or "aucune"))
     return bilan

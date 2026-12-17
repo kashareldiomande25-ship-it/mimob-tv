@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mimob TV — chaînes gratuites</title>
 <style>
-  :root { color-scheme: dark; --fond:#0e1116; --panneau:#171b22; --texte:#eef1f5; --doux:#9aa4b2; --accent:#FFA500; }
+  :root { color-scheme: dark; --fond:#0e1116; --panneau:#171b22; --texte:#eef1f5; --doux:#9aa4b2; --accent:#FFA500; --vert:#5fd38a; --rouge:#ff8a7a; }
   * { box-sizing: border-box; }
   body { margin:0; font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fond); color:var(--texte); height:100vh; display:flex; flex-direction:column; }
   header { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; align-items:center; padding:.75rem 1.25rem; background:var(--panneau); border-bottom:1px solid #262c36; }
@@ -16,6 +16,15 @@
   .menu a:focus { outline:3px solid var(--accent); outline-offset:2px; }
   .lien { color:var(--doux); font-size:.9rem; }
   .lien code { color:var(--texte); background:#0b0d11; padding:.15rem .4rem; border-radius:4px; user-select:all; }
+  .bouton { font:inherit; font-size:.9rem; color:#111; background:var(--accent); border:0; border-radius:8px; padding:.45rem .9rem; cursor:pointer; }
+  .bouton.discret { color:var(--texte); background:#2a303b; }
+  .bouton:focus { outline:3px solid #fff; outline-offset:2px; }
+  .bouton[disabled] { opacity:.5; cursor:default; }
+  #test { display:none; width:100%; background:#10141a; border:1px solid #2a303b; border-radius:10px; padding:.7rem 1rem; font-size:.9rem; }
+  #test.visible { display:block; }
+  #test p { margin:.2rem 0 .6rem; color:var(--doux); }
+  #test progress { width:100%; height:.6rem; accent-color:var(--accent); }
+  #test .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.6rem; }
   main { flex:1; display:flex; min-height:0; }
   #liste { width:min(34vw, 380px); overflow-y:auto; background:var(--panneau); border-right:1px solid #262c36; }
   #liste h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--doux); margin:1rem 1rem .35rem; }
@@ -23,10 +32,18 @@
   #liste button:hover, #liste button:focus { background:#222833; outline:none; border-left-color:var(--accent); }
   #liste button[aria-current="true"] { background:#2a2215; border-left-color:var(--accent); }
   #liste img, #liste .vide { width:44px; height:30px; object-fit:contain; flex:none; background:#0b0d11; border-radius:4px; }
+  #liste .nom { flex:1; }
+  #liste .marque { font-size:.85rem; flex:none; }
+  #liste .marque.ok { color:var(--vert); }
+  #liste .marque.ko { color:var(--rouge); }
+  #liste button.masquee { opacity:.55; }
+  #liste .bas { padding:1rem; color:var(--doux); font-size:.85rem; }
+  #liste .bas button { display:inline; width:auto; padding:0; color:var(--accent); text-decoration:underline; border:0; font-size:inherit; }
   section { flex:1; display:flex; flex-direction:column; min-width:0; background:#000; }
   video { flex:1; width:100%; min-height:0; background:#000; }
   #etat { padding:.6rem 1rem; background:var(--panneau); color:var(--doux); min-height:2.6rem; }
   #etat.erreur { color:#ffb4a8; }
+  #essais { position:fixed; left:-10px; top:-10px; width:2px; height:2px; overflow:hidden; opacity:0; pointer-events:none; }
   @media (max-width: 720px) {
     main { flex-direction:column-reverse; }
     #liste { width:100%; flex:1; border-right:0; }
@@ -39,7 +56,16 @@
 <header>
   <h1>Mimob <span>TV</span></h1>
   <nav class="menu"><a href="./" aria-current="page">Chaînes</a> <a href="films.html">Films</a></nav>
+  <button id="lancerTest" class="bouton discret" type="button">📍 Tester depuis chez moi</button>
   <div class="lien">Adresse à saisir dans l'application IPTV de la télé : <code id="adresse"></code></div>
+  <div id="test" role="status" aria-live="polite">
+    <p id="testTexte"></p>
+    <progress id="testBarre" max="1" value="0"></progress>
+    <div class="actions">
+      <button id="enregistrer" class="bouton" type="button" hidden>Enregistrer ce tri pour tous mes appareils</button>
+      <button id="arreter" class="bouton discret" type="button">Arrêter</button>
+    </div>
+  </div>
 </header>
 <main>
   <nav id="liste" aria-label="Chaînes">Chargement…</nav>
@@ -48,18 +74,41 @@
     <div id="etat" role="status">Choisissez une chaîne (flèches haut/bas puis OK sur la télécommande).</div>
   </section>
 </main>
+<div id="essais" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <script>
 (() => {
   const video = document.getElementById("video");
   const etat = document.getElementById("etat");
   const liste = document.getElementById("liste");
+  const panneau = document.getElementById("test");
+  const testTexte = document.getElementById("testTexte");
+  const testBarre = document.getElementById("testBarre");
+  const boutonTest = document.getElementById("lancerTest");
+  const boutonEnregistrer = document.getElementById("enregistrer");
+  const boutonArreter = document.getElementById("arreter");
   document.getElementById("adresse").textContent = new URL("playlist.m3u", location.href).href;
+
+  const CLE_LOCAL = "mimob-tv-test-local";   // résultat du dernier test sur cet appareil
+  let donnees = { chaines: [] };
   let hls = null;
+  let toutAfficher = false;
+  let resultats = {};                          // nom -> "ok" | "ko" | "na"
+  let testEnCours = false;
+
+  const natif = () => video.canPlayType("application/vnd.apple.mpegurl") !== "";
+  const nonSecurise = url => location.protocol === "https:" && url.startsWith("http://");
 
   function message(texte, erreur = false) {
     etat.textContent = texte;
     etat.className = erreur ? "erreur" : "";
+  }
+
+  // Une chaîne est masquée si le dernier test (sur cet appareil, sinon celui enregistré) dit « ko ».
+  function horsPays(c) {
+    const local = JSON.parse(localStorage.getItem(CLE_LOCAL) || "null");
+    if (local && local.resultats && c.nom in local.resultats) return local.resultats[c.nom] === "ko";
+    return !!c.horsPays;
   }
 
   function lire(chaine, bouton) {
@@ -67,14 +116,19 @@
     bouton.setAttribute("aria-current", "true");
     localStorage.setItem("mimob-tv-derniere", chaine.url);
     if (hls) { hls.destroy(); hls = null; }
-    if (location.protocol === "https:" && chaine.url.startsWith("http://")) {
+    if (nonSecurise(chaine.url)) {
       message(chaine.nom + " : flux non sécurisé, illisible dans le navigateur. Elle fonctionne dans l'application IPTV.", true);
       video.removeAttribute("src"); video.load();
       return;
     }
     message("Chargement de " + chaine.nom + "…");
     const echec = () => message(chaine.nom + " ne peut pas être lue ici (chaîne hors ligne ou bloquée par le navigateur). Essayez dans l'application IPTV.", true);
-    if (window.Hls && Hls.isSupported()) {
+    if (natif()) {
+      video.src = chaine.url;
+      video.onloadedmetadata = () => message("En direct : " + chaine.nom);
+      video.onerror = echec;
+      video.play().catch(() => {});
+    } else if (window.Hls && Hls.isSupported()) {
       hls = new Hls({ manifestLoadingMaxRetry: 2 });
       hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); message("En direct : " + chaine.nom); });
       hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { echec(); hls.destroy(); hls = null; } });
@@ -82,17 +136,23 @@
       hls.attachMedia(video);
     } else {
       video.src = chaine.url;
-      video.onloadedmetadata = () => message("En direct : " + chaine.nom);
       video.onerror = echec;
       video.play().catch(() => {});
     }
   }
 
-  fetch("chaines.json").then(r => r.json()).then(donnees => {
+  function afficher() {
     liste.textContent = "";
     if (!donnees.chaines.length) { liste.textContent = "Liste en préparation, réessayez dans une minute."; return; }
     const groupes = new Map();
-    donnees.chaines.forEach(c => { if (!groupes.has(c.groupe)) groupes.set(c.groupe, []); groupes.get(c.groupe).push(c); });
+    let masquees = 0;
+    donnees.chaines.forEach(c => {
+      const cachee = horsPays(c) && !testEnCours;
+      if (cachee) masquees++;
+      if (cachee && !toutAfficher) return;
+      if (!groupes.has(c.groupe)) groupes.set(c.groupe, []);
+      groupes.get(c.groupe).push({ c, cachee });
+    });
     const boutons = [];
     let aReprendre = null;
     const derniere = localStorage.getItem("mimob-tv-derniere");
@@ -100,23 +160,150 @@
       const titre = document.createElement("h2");
       titre.textContent = nom;
       liste.append(titre);
-      chaines.forEach(c => {
+      chaines.forEach(({ c, cachee }) => {
         const b = document.createElement("button");
+        b.dataset.nom = c.nom;
+        if (cachee) b.classList.add("masquee");
         const img = document.createElement(c.logo ? "img" : "span");
         if (c.logo) { img.src = c.logo; img.alt = ""; img.loading = "lazy"; img.onerror = () => img.style.visibility = "hidden"; } else img.className = "vide";
-        b.append(img, document.createTextNode(c.nom));
+        const nomEl = document.createElement("span");
+        nomEl.className = "nom";
+        nomEl.textContent = c.nom;
+        const marque = document.createElement("span");
+        marque.className = "marque";
+        b.append(img, nomEl, marque);
         b.onclick = () => lire(c, b);
         liste.append(b);
         boutons.push(b);
+        marquer(c.nom);
         if (c.url === derniere) aReprendre = b;
       });
     });
-    (aReprendre || boutons[0]).focus();
-    liste.addEventListener("keydown", e => {
+    if (masquees) {
+      const bas = document.createElement("div");
+      bas.className = "bas";
+      const lien = document.createElement("button");
+      lien.textContent = toutAfficher ? "les masquer" : "les afficher quand même";
+      lien.onclick = () => { toutAfficher = !toutAfficher; afficher(); };
+      bas.append(masquees + " chaîne(s) ne passent pas chez vous d'après le dernier test : ", lien, ".");
+      liste.append(bas);
+    }
+    if (!testEnCours) (aReprendre || boutons[0])?.focus();
+    liste.onkeydown = e => {
       const i = boutons.indexOf(document.activeElement);
       if (e.key === "ArrowDown" && i < boutons.length - 1) { boutons[i + 1].focus(); e.preventDefault(); }
       if (e.key === "ArrowUp" && i > 0) { boutons[i - 1].focus(); e.preventDefault(); }
+    };
+  }
+
+  function marquer(nom) {
+    const b = liste.querySelector('button[data-nom="' + CSS.escape(nom) + '"] .marque');
+    if (!b || !(nom in resultats)) return;
+    const r = resultats[nom];
+    b.className = "marque " + (r === "ko" ? "ko" : "ok");
+    b.textContent = r === "ok" ? "✓ passe" : r === "ko" ? "✗ ne passe pas" : "appli";
+  }
+
+  // ---- Test depuis chez moi : chaque chaîne est lancée sans le son, quelques secondes.
+  function testerUne(c, delai = 15000) {
+    return new Promise(resoudre => {
+      if (nonSecurise(c.url)) return resoudre("na");   // lisible seulement dans une appli IPTV
+      const essai = document.createElement("video");
+      essai.muted = true; essai.playsInline = true; essai.preload = "auto";
+      document.getElementById("essais").append(essai);
+      let h = null, fini = false;
+      const terminer = r => {
+        if (fini) return;
+        fini = true;
+        clearTimeout(minuterie);
+        if (h) h.destroy();
+        essai.removeAttribute("src"); essai.load(); essai.remove();
+        resoudre(r);
+      };
+      const minuterie = setTimeout(() => terminer("ko"), delai);
+      essai.addEventListener("loadeddata", () => terminer("ok"));
+      essai.addEventListener("playing", () => terminer("ok"));
+      essai.addEventListener("error", () => terminer("ko"));
+      if (essai.canPlayType("application/vnd.apple.mpegurl")) {
+        essai.src = c.url;
+      } else if (window.Hls && Hls.isSupported()) {
+        h = new Hls({ manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, fragLoadingMaxRetry: 1 });
+        h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) terminer("ko"); });
+        h.loadSource(c.url);
+        h.attachMedia(essai);
+      } else {
+        essai.src = c.url;
+      }
+      essai.play().catch(() => {});
     });
+  }
+
+  async function lancerTest() {
+    if (testEnCours) return;
+    testEnCours = true;
+    resultats = {};
+    toutAfficher = true;
+    afficher();
+    boutonTest.disabled = true;
+    boutonEnregistrer.hidden = true;
+    boutonArreter.hidden = false;
+    panneau.classList.add("visible");
+    const file = [...donnees.chaines];
+    const total = file.length;
+    let faites = 0;
+    testBarre.max = total;
+    const suivant = async () => {
+      while (file.length && testEnCours) {
+        const c = file.shift();
+        resultats[c.nom] = await testerUne(c);
+        faites++;
+        marquer(c.nom);
+        testBarre.value = faites;
+        testTexte.textContent = "Test en cours : " + faites + " / " + total + " chaînes. Gardez cette page ouverte et l'écran allumé (environ 5 minutes).";
+      }
+    };
+    testTexte.textContent = "Test en cours… Gardez cette page ouverte. Pour un résultat fiable, faites ce test sur l'iPhone, dans Safari, en Wi-Fi.";
+    await Promise.all([suivant(), suivant()]);
+    const arrete = faites < total;
+    testEnCours = false;
+    boutonTest.disabled = false;
+    boutonArreter.hidden = true;
+    if (arrete) { testTexte.textContent = "Test arrêté (" + faites + " / " + total + "). Rien n'a été changé."; afficher(); return; }
+    const ko = Object.keys(resultats).filter(n => resultats[n] === "ko");
+    if (ko.length > total * 0.8) {
+      // Résultat aberrant : connexion coupée ou navigateur qui bloque les vidéos. On ne change rien.
+      resultats = {};
+      afficher();
+      testTexte.textContent = ko.length + " chaînes sur " + total + " n'ont pas répondu : c'est sans doute la connexion "
+        + "ou ce navigateur, pas les chaînes. Rien n'a été changé. Vérifiez le Wi-Fi et refaites le test sur l'iPhone, dans Safari.";
+      return;
+    }
+    localStorage.setItem(CLE_LOCAL, JSON.stringify({ date: Date.now(), resultats }));
+    toutAfficher = false;
+    afficher();
+    testTexte.textContent = (total - ko.length) + " chaînes passent chez vous, " + ko.length + " ne passent pas. "
+      + "Elles sont déjà masquées sur cet appareil. Pour les retirer aussi de la télé et des applications IPTV, touchez le bouton ci-dessous : "
+      + "GitHub s'ouvre, touchez « Create » (ou « Submit new issue »). Le site se met à jour tout seul en 3 à 5 minutes.";
+    boutonEnregistrer.hidden = !donnees.depot;
+    boutonEnregistrer.focus();
+  }
+
+  boutonTest.addEventListener("click", lancerTest);
+  boutonArreter.addEventListener("click", () => { testEnCours = false; });
+  boutonEnregistrer.addEventListener("click", () => {
+    const ko = Object.keys(resultats).filter(n => resultats[n] === "ko").sort();
+    const ok = Object.keys(resultats).filter(n => resultats[n] !== "ko").length;
+    const corps = "Résultat du test « depuis chez moi » de Mimob TV.\n"
+      + "Ne modifiez pas le bloc ci-dessous, touchez simplement « Create ».\n\n"
+      + "```json\n" + JSON.stringify({ ko, ok }) + "\n```\n";
+    const url = "https://github.com/" + donnees.depot + "/issues/new?title="
+      + encodeURIComponent("Test des chaînes depuis chez moi") + "&body=" + encodeURIComponent(corps);
+    location.href = url;
+  });
+
+  fetch("chaines.json").then(r => r.json()).then(d => {
+    donnees = d;
+    afficher();
   }).catch(() => message("Impossible de charger la liste des chaînes.", true));
 })();
 </script>
