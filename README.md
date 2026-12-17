@@ -40,7 +40,12 @@ remarche revient. Un test où presque tout échoue (connexion coupée) est ignor
   (France 24, TV5Monde, Africanews, Euronews…), Arte, télévisions publiques
   d'Afrique francophone, et les chaînes gratuites de Pluto TV, Rakuten TV et
   Samsung TV Plus : dessins animés (Bob l'éponge, Schtroumpfs, Tortues
-  Ninja…), films 24h/24 et séries.
+  Ninja…, TiVi5Monde, Pokémon), musique (Trace Urban, Trace Sport Stars…),
+  W9 (flux officiel, souvent réservé à la France), films 24h/24 et séries.
+- **RTI Play** : en haut de la liste, des liens vers le site officiel gratuit
+  de la RTI pour RTI 1, RTI 2 et La 3 (ils s'ouvrent dans le navigateur).
+- **Pas dedans** : A+ Ivoire, Télétoon+, Canal J, Gulli, Boomerang… sont
+  payantes (Canal+) ou n'existent en ligne que sur des sites pirates.
 - **Films à la demande** : catalogue d'Internet Archive, des films libres de
   droits (classiques, dessins animés anciens, westerns, science-fiction…).
 

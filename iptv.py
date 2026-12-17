@@ -538,6 +538,7 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
         "miseAJour": int(time.time()),
         "depot": os.environ.get("GITHUB_REPOSITORY", ""),
         "testPays": pays.get("date", ""),
+        "liens": config.get("liens", {}),
         "chaines": [{**{k: c[k] for k in ("nom", "groupe", "logo", "url")}, "horsPays": c["nom"] in ko} for c in chaines],
     }, ensure_ascii=False), encoding="utf-8")
 

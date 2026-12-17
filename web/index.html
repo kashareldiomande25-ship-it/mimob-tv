@@ -179,6 +179,24 @@
         if (c.url === derniere) aReprendre = b;
       });
     });
+    // Pages officielles (RTI Play…) : ouvertes dans le navigateur.
+    const liens = donnees.liens || {};
+    if ((liens.pages || []).length) {
+      const titre = document.createElement("h2");
+      titre.textContent = liens.nom || "Liens officiels";
+      liste.prepend(titre, ...liens.pages.map(l => {
+        const b = document.createElement("button");
+        const icone = document.createElement("span");
+        icone.className = "vide";
+        const nomEl = document.createElement("span");
+        nomEl.className = "nom";
+        nomEl.textContent = l.nom + " ↗";
+        b.append(icone, nomEl);
+        b.onclick = () => { location.href = l.url; };
+        return b;
+      }));
+      boutons.unshift(...liste.querySelectorAll("button:not([data-nom])"));
+    }
     if (masquees) {
       const bas = document.createElement("div");
       bas.className = "bas";

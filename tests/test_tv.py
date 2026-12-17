@@ -146,7 +146,9 @@ class Configuration(unittest.TestCase):
                 cles.append(c.get("id") or iptv.normaliser_nom(c["titre_source"]))
         self.assertEqual(len(cles), len(set(cles)), "chaîne en double")
         noms = [c["nom"] for g in config["groupes"] for c in g["chaines"]]
-        self.assertFalse([n for n in noms if any(p in n.lower() for p in ("boomerang", "eurosport", "sky sports", "bein", "canal+"))], "chaîne payante")
+        self.assertFalse([n for n in noms if any(p in n.lower() for p in ("boomerang", "eurosport", "sky sports", "bein", "canal+", "a+ ivoire", "télétoon", "teletoon"))], "chaîne payante")
+        for page in config["liens"]["pages"]:
+            self.assertTrue(page["url"].startswith("https://rtiplay.ci/"), page)
 
     def test_correspondance_par_nom(self):
         flux = iptv.lire_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="",Bob l\'éponge (720p)\nhttps://jmp2.uk/plu-1.m3u8\n')
@@ -303,6 +305,7 @@ class TestDepuisChezMoi(unittest.TestCase):
             chaines = json.loads((site / "chaines.json").read_text(encoding="utf-8"))["chaines"]
             self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["RTI 1"], True)
             self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["France 24"], False)
+            self.assertIn("liens", json.loads((site / "chaines.json").read_text(encoding="utf-8")))
 
 
 class Serveur(unittest.TestCase):

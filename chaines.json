@@ -3,6 +3,7 @@
   "titre": "Mimob TV — chaînes gratuites",
   "epg": "",
   "relais_exclus": ["freem3u.xyz", "cdn-redge.media", "pishow.tv", "tangotv.in", "aynaott.com", "smartplaytv.in", "raw.githubusercontent.com", "redbee.live"],
+  "liens": {"nom": "Côte d'Ivoire — RTI Play (site officiel)", "_note": "Pages officielles de la RTI : ouvertes dans le navigateur, elles ne vont pas dans les playlists IPTV.", "pages": [{"nom": "RTI 1 (RTI Play)", "url": "https://rtiplay.ci/rti1/direct"}, {"nom": "RTI 2 (RTI Play)", "url": "https://rtiplay.ci/rti2/direct"}, {"nom": "La 3 (RTI Play)", "url": "https://rtiplay.ci/rti3"}, {"nom": "Toutes les chaînes RTI (RTI Play)", "url": "https://rtiplay.ci/"}]},
   "groupes": [
     {
       "nom": "Côte d'Ivoire",
@@ -67,6 +68,23 @@
       ]
     },
     {
+      "nom": "France (souvent réservée à la France)",
+      "tester_a_distance": false,
+      "_note": "Flux officiels des chaînes françaises gratuites ; ils sont souvent bloqués hors de France. Le test « depuis chez moi » décide.",
+      "chaines": [
+        {"id": "W9.fr", "nom": "W9", "sources": ["6cloud.fr"]}
+      ]
+    },
+    {
+      "nom": "Musique",
+      "chaines": [
+        {"id": "TraceUrban.fr", "nom": "Trace Urban", "listes": ["us_stirr", "fr_rakuten", "uk_samsung"], "sources": ["amagi.tv"]},
+        {"id": "TraceSportStars.fr", "nom": "Trace Sport Stars", "listes": ["fr", "us_stirr"], "sources": ["amagi.tv"]},
+        {"id": "TraceLatina.fr", "nom": "Trace Latina", "listes": ["fr", "us_stirr"], "sources": ["amagi.tv"]},
+        {"id": "TraceBrazuca.fr", "nom": "Trace Brazuca", "listes": ["fr", "us_stirr"], "sources": ["amagi.tv"]}
+      ]
+    },
+    {
       "nom": "Culture",
       "chaines": [
         {"id": "arte.fr", "nom": "Arte", "sources": ["artesimulcast.akamaized.net"]},
@@ -77,6 +95,8 @@
       "nom": "Dessins animés",
       "listes": ["fr_pluto"],
       "chaines": [
+        {"id": "TiVi5Monde.fr", "nom": "TiVi5Monde", "listes": ["fr"], "sources": ["tv5monde.com"]},
+        {"titre_source": "Pokémon", "nom": "Pokémon", "listes": ["ca_pluto"]},
         {"titre_source": "Pluto TV Junior", "nom": "Pluto TV Junior"},
         {"titre_source": "Pluto TV Kids Club", "nom": "Pluto TV Kids Club"},
         {"id": "PlutoTVToons.de@FR", "nom": "Pluto TV Toons"},
@@ -131,7 +151,9 @@
         {"id": "PlutoTVCuisine.de@FR", "nom": "Pluto TV Cuisine"},
         {"titre_source": "C'est pas sorcier", "nom": "C'est pas sorcier"},
         {"titre_source": "INA Ardivision", "nom": "INA", "listes": ["fr_rakuten"]},
-        {"titre_source": "FilmRise Séries France", "nom": "FilmRise Séries", "listes": ["fr_rakuten"]}
+        {"titre_source": "FilmRise Séries France", "nom": "FilmRise Séries", "listes": ["fr_rakuten"]},
+        {"id": "FrequenceNovelas.fr", "nom": "Fréquence Novelas", "listes": ["fr_rakuten"]},
+        {"titre_source": "South Park En Français", "nom": "South Park (adultes)", "listes": ["ca_pluto"]}
       ]
     },
     {
