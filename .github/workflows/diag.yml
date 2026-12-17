@@ -1,0 +1,21 @@
+name: Diagnostic CORS
+on: push
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: En-têtes des flux
+        run: |
+          O="Origin: https://kashareldiomande25-ship-it.github.io"
+          for u in https://jmp2.uk/plu-60925a44f0350600075a1fdc.m3u8 $(curl -s https://raw.githubusercontent.com/kashareldiomande25-ship-it/mimob-tv/main/playlist.m3u | grep -A1 -E 'Nature Time|Space Live|Pluto TV Junior|Pokémon|Caillou|Trace Urban' | grep ^http); do
+            echo "=================== $u"
+            curl -s -L -m 20 -H "$O" -D - -o /tmp/p.m3u8 "$u" | grep -iE '^(HTTP|location|access-control-allow-origin)'
+            echo "--- début de la playlist"; head -c 400 /tmp/p.m3u8; echo
+            v=$(grep -v '^#' /tmp/p.m3u8 | head -1)
+            if [ -n "$v" ]; then
+              case "$v" in http*) w="$v";; *) w="$(curl -s -L -m 20 -o /dev/null -w '%{url_effective}' "$u" | sed 's#[^/]*$##')$v";; esac
+              echo "--- sous-playlist $w"
+              curl -s -L -m 20 -H "$O" -D - -o /tmp/s.m3u8 "$w" | grep -iE '^(HTTP|location|access-control-allow-origin)'
+              x=$(grep -v '^#' /tmp/s.m3u8 | head -1); echo "segment: ${x:0:150}"
+            fi
+          done
