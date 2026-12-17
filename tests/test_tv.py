@@ -252,7 +252,16 @@ class Films(unittest.TestCase):
                 films.lire_config_films = ancien_films
             self.assertEqual((bilan["chaines"], bilan["films"]), (3, 1))
             noms = sorted(p.name for p in Path(dossier).iterdir())
-            self.assertEqual(noms, [".nojekyll", "chaines.json", "films.html", "films.json", "films.m3u", "index.html", "playlist.m3u"])
+            self.assertEqual(noms, [".nojekyll", "chaines.json", "films.html", "films.json", "films.m3u", "index.html",
+                                    "listes", "listes.json", "partager.html", "playlist.m3u", "qrcode.js", "tv.m3u"])
+            site = Path(dossier)
+            self.assertEqual((site / "tv.m3u").read_text(encoding="utf-8"), (site / "playlist.m3u").read_text(encoding="utf-8"))
+            listes = json.loads((site / "listes.json").read_text(encoding="utf-8"))
+            self.assertEqual(sum(l["nombre"] for l in listes), 3)
+            for l in listes:
+                self.assertRegex(l["fichier"], r"^listes/[a-z0-9-]+\.m3u$")
+                self.assertEqual((site / l["fichier"]).read_text(encoding="utf-8").count("#EXTINF"), l["nombre"])
+            self.assertIn('fetch("listes.json")', (site / "partager.html").read_text(encoding="utf-8"))
             page = (Path(dossier) / "films.html").read_text(encoding="utf-8")
             self.assertIn('fetch("films.json")', page)
             self.assertIn("f.video ||", page)
@@ -307,6 +316,10 @@ class TestDepuisChezMoi(unittest.TestCase):
             self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["RTI 1"], True)
             self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["France 24"], False)
             self.assertIn("liens", json.loads((site / "chaines.json").read_text(encoding="utf-8")))
+
+    def test_nom_de_fichier_des_rubriques(self):
+        self.assertEqual(iptv.slug("Côte d'Ivoire"), "cote-d-ivoire")
+        self.assertEqual(iptv.slug("Films 24h/24"), "films-24h-24")
 
     def test_chaines_pluto_signalees_illisibles_en_navigateur(self):
         config = {"cors_bloque": ["jmp2.uk", "pluto.tv"]}
@@ -376,7 +389,12 @@ class Serveur(unittest.TestCase):
         self.assertEqual(json.loads(corps)["chaines"][0]["nom"], "RTI 1")
         type_contenu, page = self.lire("/")
         self.assertIn("text/html", type_contenu)
-        self.assertIn('"playlist.m3u"', page)
+        self.assertIn('"tv.m3u"', page)
+        self.assertIn("partager.html", page)
+        type_contenu, page = self.lire("/partager.html")
+        self.assertIn("text/html", type_contenu)
+        type_contenu, _ = self.lire("/qrcode.js")
+        self.assertIn("javascript", type_contenu)
 
 
 class VerificationDesFlux(unittest.TestCase):

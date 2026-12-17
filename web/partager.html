@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimob TV — installer dans une appli IPTV</title>
+<style>
+  :root { color-scheme: dark; --fond:#0e1116; --panneau:#171b22; --texte:#eef1f5; --doux:#9aa4b2; --accent:#FFA500; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fond); color:var(--texte); }
+  header { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; align-items:center; padding:.75rem 1.25rem; background:var(--panneau); border-bottom:1px solid #262c36; }
+  h1 { font-size:1.25rem; margin:0; }
+  h1 span { color:var(--accent); }
+  .menu a { color:var(--doux); text-decoration:none; padding:.3rem .7rem; border-radius:6px; white-space:nowrap; }
+  .menu a[aria-current] { color:#111; background:var(--accent); }
+  main { max-width:62rem; margin:0 auto; padding:1rem 1.25rem 3rem; }
+  h2 { font-size:1.1rem; color:var(--accent); margin:2rem 0 .6rem; }
+  .carte { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center; background:var(--panneau); border-radius:12px; padding:1rem 1.25rem; margin:.75rem 0; }
+  .carte .texte { flex:1 1 20rem; min-width:0; }
+  .carte h3 { margin:0 0 .3rem; font-size:1.05rem; }
+  .adresse { display:block; font: 1.05rem/1.4 ui-monospace, Menlo, Consolas, monospace; background:#0b0d11; padding:.5rem .7rem; border-radius:6px; word-break:break-all; user-select:all; margin:.4rem 0 .6rem; }
+  .qr { background:#fff; border-radius:8px; padding:6px; line-height:0; }
+  .qr img, .qr svg { width:9.5rem; height:9.5rem; }
+  .boutons { display:flex; flex-wrap:wrap; gap:.5rem; }
+  button, .bouton { font:inherit; font-size:.9rem; color:#111; background:var(--accent); border:0; border-radius:8px; padding:.5rem .9rem; cursor:pointer; text-decoration:none; }
+  button.discret { color:var(--texte); background:#2a303b; }
+  button:focus, .bouton:focus { outline:3px solid #fff; outline-offset:2px; }
+  .doux { color:var(--doux); font-size:.92rem; }
+  ol { padding-left:1.4rem; } li { margin:.25rem 0; }
+  details { background:var(--panneau); border-radius:10px; padding:.6rem 1rem; margin:.5rem 0; }
+  summary { cursor:pointer; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  td { padding:.45rem .3rem; border-bottom:1px solid #262c36; vertical-align:middle; }
+  td.n { color:var(--doux); white-space:nowrap; }
+  td code { font-size:.85rem; word-break:break-all; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mimob <span>TV</span></h1>
+  <nav class="menu"><a href="./">Chaînes</a> <a href="films.html">Films</a> <a href="partager.html" aria-current="page">📤 Partager</a></nav>
+</header>
+<main>
+  <p>Mettez Mimob TV dans n'importe quelle application IPTV (VLC, TiviMate, IPTV Smarters, OTT Navigator…) :
+    il suffit de lui donner <strong>une adresse</strong>. Toutes les chaînes y marchent, Pluto TV comprise, et la liste
+    se met à jour toute seule chaque jour.</p>
+
+  <h2>1. Les adresses</h2>
+  <div class="carte">
+    <div class="texte">
+      <h3>📺 Chaînes en direct <span class="doux" id="nb-chaines"></span></h3>
+      <code class="adresse" id="url-tv"></code>
+      <div class="boutons">
+        <button data-copier="url-tv">📋 Copier</button>
+        <button class="discret" data-partager="url-tv">📤 Envoyer (WhatsApp…)</button>
+      </div>
+      <p class="doux">Adresse longue identique : <code id="url-playlist"></code></p>
+    </div>
+    <div class="qr" id="qr-tv"></div>
+  </div>
+  <div class="carte">
+    <div class="texte">
+      <h3>🎬 Films à la demande <span class="doux" id="nb-films"></span></h3>
+      <code class="adresse" id="url-films"></code>
+      <div class="boutons">
+        <button data-copier="url-films">📋 Copier</button>
+        <button class="discret" data-partager="url-films">📤 Envoyer</button>
+      </div>
+    </div>
+    <div class="qr" id="qr-films"></div>
+  </div>
+  <div class="carte">
+    <div class="texte">
+      <h3>🔗 Ce site (à ouvrir dans un navigateur)</h3>
+      <code class="adresse" id="url-site"></code>
+      <div class="boutons">
+        <button data-copier="url-site">📋 Copier</button>
+        <button class="discret" data-partager="url-site">📤 Envoyer</button>
+      </div>
+    </div>
+    <div class="qr" id="qr-site"></div>
+  </div>
+
+  <h2>2. Installer sur la télé (Android TV)</h2>
+  <p class="doux">Astuce : pour taper l'adresse, utilisez le clavier de votre appli télécommande sur le téléphone.
+    Copiez l'adresse ici, puis collez-la dans le clavier de l'appli télécommande.</p>
+  <details open>
+    <summary>VLC (gratuit, le plus simple)</summary>
+    <ol>
+      <li>Installez <strong>VLC</strong> depuis le Play Store de la télé.</li>
+      <li>Ouvrez VLC, allez dans <strong>Parcourir</strong> (ou Réseau), puis <strong>Flux réseau</strong> / <strong>Nouveau flux</strong>.</li>
+      <li>Entrez l'adresse des chaînes (<code class="url-tv"></code>) et validez.</li>
+      <li>La liste des chaînes s'affiche : choisissez-en une. VLC garde l'adresse dans son historique.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>TiviMate, IPTV Smarters, OTT Navigator, Televizo… (avec une grille de chaînes)</summary>
+    <ol>
+      <li>Installez l'application depuis le Play Store de la télé.</li>
+      <li>Choisissez <strong>Ajouter une playlist</strong>, puis le type <strong>M3U</strong> / <strong>URL de playlist</strong>
+        (pas « Xtream Codes »).</li>
+      <li>Donnez un nom (par exemple « Mimob TV ») et entrez l'adresse des chaînes.</li>
+      <li>Pour les films, ajoutez une 2<sup>e</sup> playlist avec l'adresse des films.</li>
+      <li>Les rubriques (Côte d'Ivoire, Sport, Dessins animés…) deviennent des catégories dans l'appli.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Sur iPhone / ordinateur</summary>
+    <ol>
+      <li>iPhone : le plus simple est ce site dans Safari. Sinon, VLC pour iOS → Réseau → Flux réseau → l'adresse.</li>
+      <li>Ordinateur : VLC → Média → Ouvrir un flux réseau → l'adresse.</li>
+    </ol>
+  </details>
+
+  <h2>3. Partager seulement une rubrique</h2>
+  <p class="doux">Une adresse par rubrique, par exemple pour donner uniquement les dessins animés aux enfants.</p>
+  <table id="rubriques"><tr><td>Chargement…</td></tr></table>
+</main>
+<script src="qrcode.js"></script>
+<script>
+(() => {
+  const adresse = chemin => new URL(chemin, location.href).href;
+  const urls = { "url-tv": adresse("tv.m3u"), "url-films": adresse("films.m3u"), "url-site": adresse("./") };
+  Object.entries(urls).forEach(([id, url]) => {
+    document.getElementById(id).textContent = url;
+    document.querySelectorAll("." + id).forEach(e => e.textContent = url);
+  });
+  document.getElementById("url-playlist").textContent = adresse("playlist.m3u");
+
+  function dessinerQr(id, url) {
+    if (!window.qrcode) return;
+    const q = qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    document.getElementById(id).innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, alt: "QR code : " + url });
+  }
+  dessinerQr("qr-tv", urls["url-tv"]);
+  dessinerQr("qr-films", urls["url-films"]);
+  dessinerQr("qr-site", urls["url-site"]);
+
+  function copier(texte, bouton) {
+    const fait = () => { const t = bouton.textContent; bouton.textContent = "✓ Copié"; setTimeout(() => bouton.textContent = t, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(texte).then(fait, () => prompt("Adresse à copier :", texte));
+    else prompt("Adresse à copier :", texte);
+  }
+  function partager(texte) {
+    const message = "Mimob TV — adresse à mettre dans une appli IPTV (VLC, TiviMate…) : " + texte;
+    if (navigator.share) navigator.share({ title: "Mimob TV", text: message }).catch(() => {});
+    else location.href = "https://wa.me/?text=" + encodeURIComponent(message);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const id = b.dataset.copier || b.dataset.partager;
+    const url = urls[id] || b.dataset.url;
+    if (!url) return;
+    if (b.dataset.copier) copier(url, b); else partager(url);
+  });
+
+  fetch("listes.json").then(r => r.json()).then(listes => {
+    const table = document.getElementById("rubriques");
+    table.textContent = "";
+    let total = 0;
+    listes.forEach(l => {
+      total += l.nombre;
+      const url = adresse(l.fichier);
+      const tr = table.insertRow();
+      tr.insertCell().textContent = l.nom;
+      const n = tr.insertCell(); n.className = "n"; n.textContent = l.nombre + " chaîne" + (l.nombre > 1 ? "s" : "");
+      const c = tr.insertCell(); const code = document.createElement("code"); code.textContent = url; c.append(code);
+      const actions = tr.insertCell(); actions.className = "n";
+      [["📋", "copier"], ["📤", "partager"]].forEach(([icone, action]) => {
+        const b = document.createElement("button");
+        b.className = "discret"; b.textContent = icone; b.dataset.url = url; b.dataset[action] = "1";
+        b.setAttribute("aria-label", (action === "copier" ? "Copier" : "Envoyer") + " l'adresse " + l.nom);
+        actions.append(b, " ");
+      });
+    });
+    document.getElementById("nb-chaines").textContent = "(" + total + ")";
+  }).catch(() => { document.getElementById("rubriques").textContent = "Liste des rubriques indisponible."; });
+  fetch("films.json").then(r => r.json()).then(c => {
+    document.getElementById("nb-films").textContent = "(" + (c.films || []).length + ")";
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

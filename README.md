@@ -17,6 +17,14 @@ Avec une application IPTV (TiviMate, SS IPTV, VLC, Kodi…), utilisez plutôt :
 - chaînes : `https://kashareldiomande25-ship-it.github.io/mimob-tv/playlist.m3u`
 - films : `https://kashareldiomande25-ship-it.github.io/mimob-tv/films.m3u`
 
+## Partager / mettre dans une appli IPTV
+
+La page **📤 Partager** du site donne les adresses à copier, des QR codes, un bouton
+d'envoi (WhatsApp…) et les étapes pour VLC, TiviMate, IPTV Smarters ou OTT Navigator.
+
+- chaînes (adresse courte) : `https://kashareldiomande25-ship-it.github.io/mimob-tv/tv.m3u`
+- une rubrique seulement : `…/mimob-tv/listes/dessins-animes.m3u`, `…/listes/sport.m3u`…
+
 ## Ne garder que les chaînes qui passent chez vous
 
 Les tests automatiques tournent aux États-Unis. Pour savoir ce qui passe

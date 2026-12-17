@@ -40,6 +40,8 @@ CONFIG = ICI / "chaines.json"
 PLAYLIST = ICI / "playlist.m3u"
 LECTEUR = ICI / "web" / "index.html"
 PAGE_FILMS = ICI / "web" / "films.html"
+PAGE_PARTAGE = ICI / "web" / "partager.html"
+QRCODE_JS = ICI / "web" / "qrcode.js"
 PAYS = ICI / "pays.json"  # résultat du « Test depuis chez moi »
 
 SOURCE_FLUX = "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/{pays}.m3u"
@@ -468,6 +470,10 @@ def gestionnaire(etat: Etat):
                 self.envoyer(200, LECTEUR.read_bytes(), "text/html; charset=utf-8")
             elif chemin in {"/films", "/films.html"}:
                 self.envoyer(200, PAGE_FILMS.read_bytes(), "text/html; charset=utf-8")
+            elif chemin in {"/partager", "/partager.html"}:
+                self.envoyer(200, PAGE_PARTAGE.read_bytes(), "text/html; charset=utf-8")
+            elif chemin == "/qrcode.js":
+                self.envoyer(200, QRCODE_JS.read_bytes(), "text/javascript; charset=utf-8")
             else:
                 self.envoyer(404, "Page introuvable".encode(), "text/plain; charset=utf-8")
 
@@ -522,6 +528,13 @@ def lisible_en_navigateur(url, config):
     return not any(hote == h or hote.endswith("." + h) for h in config.get("cors_bloque", []))
 
 
+def slug(texte: str) -> str:
+    """« Côte d'Ivoire » -> « cote-d-ivoire » (noms de fichiers sûrs)."""
+    import unicodedata
+    sans_accents = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", sans_accents.lower()).strip("-") or "rubrique"
+
+
 def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger) -> dict:
     """Écrit un site statique : pages, playlists et catalogues JSON."""
     import shutil
@@ -539,7 +552,18 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
     gardees = [c for c in chaines if c["nom"] not in ko]
     if ko:
         journal(f"Test depuis chez vous du {pays.get('date')} : {len(chaines) - len(gardees)} chaînes retirées")
-    (sortie / "playlist.m3u").write_text(ecrire_m3u(gardees, config.get("epg", "")), encoding="utf-8")
+    m3u = ecrire_m3u(gardees, config.get("epg", ""))
+    (sortie / "playlist.m3u").write_text(m3u, encoding="utf-8")
+    (sortie / "tv.m3u").write_text(m3u, encoding="utf-8")          # adresse courte, à taper sur la télé
+    # Une playlist par rubrique, pour ne partager que les dessins animés, le sport…
+    (sortie / "listes").mkdir(exist_ok=True)
+    listes = []
+    for groupe in dict.fromkeys(c["groupe"] for c in gardees):
+        du_groupe = [c for c in gardees if c["groupe"] == groupe]
+        fichier = f"listes/{slug(groupe)}.m3u"
+        (sortie / fichier).write_text(ecrire_m3u(du_groupe, config.get("epg", "")), encoding="utf-8")
+        listes.append({"nom": groupe, "fichier": fichier, "nombre": len(du_groupe)})
+    (sortie / "listes.json").write_text(json.dumps(listes, ensure_ascii=False), encoding="utf-8")
     (sortie / "chaines.json").write_text(json.dumps({
         "titre": config.get("titre", "Mimob TV"),
         "miseAJour": int(time.time()),
@@ -557,6 +581,8 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
 
     shutil.copy(LECTEUR, sortie / "index.html")
     shutil.copy(PAGE_FILMS, sortie / "films.html")
+    shutil.copy(PAGE_PARTAGE, sortie / "partager.html")
+    shutil.copy(QRCODE_JS, sortie / "qrcode.js")
     (sortie / ".nojekyll").write_text("", encoding="utf-8")
     bilan = {"chaines": len(gardees), "films": len(catalogue["films"]), "indisponibles": absentes}
     journal(f"Site écrit dans {sortie} : {bilan['chaines']} chaînes, {bilan['films']} films")
