@@ -43,6 +43,7 @@
   video { flex:1; width:100%; min-height:0; background:#000; }
   #etat { padding:.6rem 1rem; background:var(--panneau); color:var(--doux); min-height:2.6rem; }
   #etat.erreur { color:#ffb4a8; }
+  .externe { color:var(--doux); font-size:.8em; }
   #lecteur-externe { display:inline-block; margin:.6rem 1rem; padding:.6rem 1rem; border-radius:.4rem;
     background:var(--panneau); color:inherit; text-decoration:none; border:2px solid transparent; }
   #lecteur-externe:focus { border-color:#fff; outline:none; }
@@ -154,6 +155,29 @@
     return !!c.horsPays;
   }
 
+  // Chaînes dont le serveur refuse les navigateurs autres que Safari (CORS, voir chaines.json).
+  const bloqueIci = c => c.navigateur === false && !apple;
+
+  // Sur la télé Android : ouvrir dans VLC (ou un autre lecteur). Ailleurs : copier l'adresse.
+  function proposerLecteur(chaine) {
+    if (android) {
+      lecteurExterne.textContent = "▶ Ouvrir dans un lecteur vidéo (VLC…)";
+      lecteurExterne.href = "intent:" + chaine.url + "#Intent;action=android.intent.action.VIEW;type=application/x-mpegURL;end";
+      lecteurExterne.onclick = null;
+    } else {
+      lecteurExterne.textContent = "📋 Copier l'adresse pour VLC (Média › Ouvrir un flux réseau)";
+      lecteurExterne.href = chaine.url;
+      lecteurExterne.onclick = e => {
+        e.preventDefault();
+        (navigator.clipboard ? navigator.clipboard.writeText(chaine.url) : Promise.reject())
+          .then(() => { lecteurExterne.textContent = "✓ Adresse copiée : collez-la dans VLC"; })
+          .catch(() => prompt("Adresse à coller dans VLC :", chaine.url));
+      };
+    }
+    lecteurExterne.hidden = false;
+    lecteurExterne.focus();
+  }
+
   function lire(chaine, bouton) {
     liste.querySelectorAll("[aria-current]").forEach(b => b.removeAttribute("aria-current"));
     bouton.setAttribute("aria-current", "true");
@@ -165,6 +189,11 @@
       video.removeAttribute("src"); video.load();
       return;
     }
+    if (bloqueIci(chaine)) {
+      message(chaine.nom + " (Pluto TV) ne se lit pas dans ce navigateur : Pluto TV ne l'autorise que sur son propre site. Elle marche sur iPhone, dans VLC et dans les applis IPTV.", true);
+      proposerLecteur(chaine);
+      return;
+    }
     message("Chargement de " + chaine.nom + "…");
     const essais = modes(video);
     const essayer = i => {
@@ -173,10 +202,7 @@
         () => {
           if (i + 1 < essais.length) { hls(); essayer(i + 1); return; }
           message(chaine.nom + " ne peut pas être lue dans ce navigateur (chaîne hors ligne ou bloquée).", true);
-          if (android) {
-            lecteurExterne.href = "intent:" + chaine.url + "#Intent;action=android.intent.action.VIEW;type=application/x-mpegURL;end";
-            lecteurExterne.hidden = false;
-          }
+          proposerLecteur(chaine);
         },
         { manifestLoadingMaxRetry: 2 });
     };
@@ -211,6 +237,12 @@
         const nomEl = document.createElement("span");
         nomEl.className = "nom";
         nomEl.textContent = c.nom;
+        if (bloqueIci(c)) {
+          const ext = document.createElement("small");
+          ext.className = "externe";
+          ext.textContent = " · VLC / iPhone";
+          nomEl.append(ext);
+        }
         const marque = document.createElement("span");
         marque.className = "marque";
         b.append(img, nomEl, marque);
@@ -270,7 +302,7 @@
   // ---- Test depuis chez moi : chaque chaîne est lancée sans le son, quelques secondes.
   function testerUne(c, delai = 15000) {
     return new Promise(resoudre => {
-      if (nonSecurise(c.url)) return resoudre("na");   // lisible seulement dans une appli IPTV
+      if (nonSecurise(c.url) || bloqueIci(c)) return resoudre("na");   // lisible seulement dans une appli IPTV
       const essai = document.createElement("video");
       essai.muted = true; essai.playsInline = true; essai.preload = "auto";
       document.getElementById("essais").append(essai);

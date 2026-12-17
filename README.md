@@ -81,6 +81,10 @@ python -m unittest discover -s tests   # tests
 
 - La page choisit le meilleur lecteur selon l'appareil (lecteur d'Apple sur
   iPhone, hls.js sur la télé Android) et essaie l'autre en cas d'échec.
+- Les chaînes **Pluto TV** (marquées « VLC / iPhone ») ne se lisent pas dans
+  Chrome ni dans le navigateur de la télé : Pluto TV ne l'autorise que sur son
+  propre site. Elles marchent sur iPhone, dans VLC et dans les applis IPTV.
+  Sur la télé, le plus simple est d'ouvrir la playlist dans VLC (voir plus haut).
 - Si une chaîne ne passe toujours pas, le bouton « ▶ Ouvrir dans un lecteur
   vidéo » l'envoie à VLC (à installer depuis le Play Store de la télé).
 - Le test « 📍 Tester depuis chez moi » lancé sur la télé est retenu par la

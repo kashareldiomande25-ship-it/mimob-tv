@@ -515,6 +515,13 @@ def servir(hote: str, port: int, heures: float, verifier: bool) -> None:
     serveur.serve_forever()
 
 
+def lisible_en_navigateur(url, config):
+    """Faux si le serveur du flux refuse les autres sites que le sien (CORS) :
+    Chrome, TV Bro… ne peuvent pas le lire ; l'iPhone, VLC et les applis IPTV si."""
+    hote = urllib.parse.urlsplit(url).hostname or ""
+    return not any(hote == h or hote.endswith("." + h) for h in config.get("cors_bloque", []))
+
+
 def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger) -> dict:
     """Écrit un site statique : pages, playlists et catalogues JSON."""
     import shutil
@@ -539,7 +546,8 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
         "depot": os.environ.get("GITHUB_REPOSITORY", ""),
         "testPays": pays.get("date", ""),
         "liens": config.get("liens", []),
-        "chaines": [{**{k: c[k] for k in ("nom", "groupe", "logo", "url")}, "horsPays": c["nom"] in ko} for c in chaines],
+        "chaines": [{**{k: c[k] for k in ("nom", "groupe", "logo", "url")}, "horsPays": c["nom"] in ko,
+                     "navigateur": lisible_en_navigateur(c["url"], config)} for c in chaines],
     }, ensure_ascii=False), encoding="utf-8")
 
     catalogue = films.charger_catalogue(films.lire_config_films(), telecharge, journal)

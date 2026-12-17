@@ -2,6 +2,8 @@
   "_lisez_moi": "Liste des chaînes gardées dans la playlist. Chaque 'id' est l'identifiant iptv-org (Nom.pays, éventuellement @version). 'sources' limite une chaîne aux domaines de son éditeur. 'relais_exclus' écarte partout les sites qui rediffusent des chaînes sans en être l'éditeur ; les adresses IP nues sont aussi écartées. Ne gardez que des chaînes gratuites. Pour les services gratuits financés par la publicité (Pluto TV, Rakuten TV, Samsung TV Plus), 'listes' indique le fichier iptv-org à lire (fr_pluto, fr_rakuten, fr_samsung) et 'titre_source' le nom exact de la chaîne quand elle n'a pas d'identifiant.",
   "titre": "Mimob TV — chaînes gratuites",
   "epg": "",
+  "cors_bloque": ["jmp2.uk", "pluto.tv"],
+  "_cors_bloque": "Pluto TV n'autorise la lecture dans un navigateur que depuis pluto.tv : ces chaînes marchent sur iPhone, dans VLC et dans les applis IPTV.",
   "relais_exclus": ["freem3u.xyz", "cdn-redge.media", "pishow.tv", "tangotv.in", "aynaott.com", "smartplaytv.in", "raw.githubusercontent.com", "redbee.live"],
   "liens": [
     {"nom": "Côte d'Ivoire — RTI (officiel et gratuit)", "_note": "Pages et appli officielles de la RTI : elles s'ouvrent hors de Mimob TV.", "pages": [{"nom": "RTI 1 en direct (RTI Play)", "url": "https://rtiplay.ci/rti1/direct"}, {"nom": "RTI 2 en direct (RTI Play)", "url": "https://rtiplay.ci/rti2/direct"}, {"nom": "La 3 en direct (RTI Play)", "url": "https://rtiplay.ci/rti3"}, {"nom": "Toutes les chaînes RTI (RTI Play)", "url": "https://rtiplay.ci/"}, {"nom": "Installer l'appli RTI Play (télé Android)", "url": "https://play.google.com/store/search?q=RTI%20Play&c=apps"}, {"nom": "Installer l'appli RTI Play (iPhone)", "url": "https://apps.apple.com/fr/app/rti-play/id845246518"}]},

@@ -308,6 +308,13 @@ class TestDepuisChezMoi(unittest.TestCase):
             self.assertEqual({c["nom"]: c["horsPays"] for c in chaines}["France 24"], False)
             self.assertIn("liens", json.loads((site / "chaines.json").read_text(encoding="utf-8")))
 
+    def test_chaines_pluto_signalees_illisibles_en_navigateur(self):
+        config = {"cors_bloque": ["jmp2.uk", "pluto.tv"]}
+        self.assertFalse(iptv.lisible_en_navigateur("https://jmp2.uk/plu-1.m3u8", config))
+        self.assertFalse(iptv.lisible_en_navigateur("https://ipv4.pluto.tv/x.m3u8", config))
+        self.assertTrue(iptv.lisible_en_navigateur("https://a.amagi.tv/p.m3u8", config))
+        self.assertTrue(iptv.lisible_en_navigateur("https://notpluto.tv/p.m3u8", config))
+
 
 class Serveur(unittest.TestCase):
     @classmethod
