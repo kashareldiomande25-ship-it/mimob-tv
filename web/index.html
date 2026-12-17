@@ -179,12 +179,13 @@
         if (c.url === derniere) aReprendre = b;
       });
     });
-    // Pages officielles (RTI Play…) : ouvertes dans le navigateur.
-    const liens = donnees.liens || {};
-    if ((liens.pages || []).length) {
+    // Liens officiels (RTI Play, YouTube…) : ils s'ouvrent hors de Mimob TV.
+    const avant = document.createDocumentFragment();
+    (donnees.liens || []).forEach(section => {
       const titre = document.createElement("h2");
-      titre.textContent = liens.nom || "Liens officiels";
-      liste.prepend(titre, ...liens.pages.map(l => {
+      titre.textContent = section.nom;
+      avant.append(titre);
+      (section.pages || []).forEach(l => {
         const b = document.createElement("button");
         const icone = document.createElement("span");
         icone.className = "vide";
@@ -193,10 +194,12 @@
         nomEl.textContent = l.nom + " ↗";
         b.append(icone, nomEl);
         b.onclick = () => { location.href = l.url; };
-        return b;
-      }));
-      boutons.unshift(...liste.querySelectorAll("button:not([data-nom])"));
-    }
+        avant.append(b);
+      });
+    });
+    const liensBoutons = [...avant.querySelectorAll("button")];
+    liste.prepend(avant);
+    boutons.unshift(...liensBoutons);
     if (masquees) {
       const bas = document.createElement("div");
       bas.className = "bas";

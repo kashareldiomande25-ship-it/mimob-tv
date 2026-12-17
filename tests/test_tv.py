@@ -147,8 +147,9 @@ class Configuration(unittest.TestCase):
         self.assertEqual(len(cles), len(set(cles)), "chaîne en double")
         noms = [c["nom"] for g in config["groupes"] for c in g["chaines"]]
         self.assertFalse([n for n in noms if any(p in n.lower() for p in ("boomerang", "eurosport", "sky sports", "bein", "canal+", "a+ ivoire", "télétoon", "teletoon"))], "chaîne payante")
-        for page in config["liens"]["pages"]:
-            self.assertTrue(page["url"].startswith("https://rtiplay.ci/"), page)
+        for section in config["liens"]:
+            for page in section["pages"]:
+                self.assertRegex(page["url"], r"^https://(rtiplay\.ci|play\.google\.com|apps\.apple\.com|www\.youtube\.com)/", page)
 
     def test_correspondance_par_nom(self):
         flux = iptv.lire_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="",Bob l\'éponge (720p)\nhttps://jmp2.uk/plu-1.m3u8\n')

@@ -3,7 +3,10 @@
   "titre": "Mimob TV — chaînes gratuites",
   "epg": "",
   "relais_exclus": ["freem3u.xyz", "cdn-redge.media", "pishow.tv", "tangotv.in", "aynaott.com", "smartplaytv.in", "raw.githubusercontent.com", "redbee.live"],
-  "liens": {"nom": "Côte d'Ivoire — RTI Play (site officiel)", "_note": "Pages officielles de la RTI : ouvertes dans le navigateur, elles ne vont pas dans les playlists IPTV.", "pages": [{"nom": "RTI 1 (RTI Play)", "url": "https://rtiplay.ci/rti1/direct"}, {"nom": "RTI 2 (RTI Play)", "url": "https://rtiplay.ci/rti2/direct"}, {"nom": "La 3 (RTI Play)", "url": "https://rtiplay.ci/rti3"}, {"nom": "Toutes les chaînes RTI (RTI Play)", "url": "https://rtiplay.ci/"}]},
+  "liens": [
+    {"nom": "Côte d'Ivoire — RTI (officiel et gratuit)", "_note": "Pages et appli officielles de la RTI : elles s'ouvrent hors de Mimob TV.", "pages": [{"nom": "RTI 1 en direct (RTI Play)", "url": "https://rtiplay.ci/rti1/direct"}, {"nom": "RTI 2 en direct (RTI Play)", "url": "https://rtiplay.ci/rti2/direct"}, {"nom": "La 3 en direct (RTI Play)", "url": "https://rtiplay.ci/rti3"}, {"nom": "Toutes les chaînes RTI (RTI Play)", "url": "https://rtiplay.ci/"}, {"nom": "Installer l'appli RTI Play (télé Android)", "url": "https://play.google.com/store/search?q=RTI%20Play&c=apps"}, {"nom": "Installer l'appli RTI Play (iPhone)", "url": "https://apps.apple.com/fr/app/rti-play/id845246518"}]},
+    {"nom": "Dessins animés sur YouTube (chaînes officielles)", "_note": "Recherches YouTube : choisissez la chaîne marquée officielle (badge ✓).", "pages": [{"nom": "Gulli (YouTube)", "url": "https://www.youtube.com/results?search_query=Gulli+officiel+dessins+animés"}, {"nom": "Okoo – France TV (ex-Ludo) (YouTube)", "url": "https://www.youtube.com/results?search_query=Okoo+France+tv+dessins+animés"}, {"nom": "Miraculous Ladybug (YouTube)", "url": "https://www.youtube.com/results?search_query=Miraculous+officiel+français"}, {"nom": "Oggy et les Cafards (YouTube)", "url": "https://www.youtube.com/results?search_query=Oggy+et+les+Cafards+officiel"}, {"nom": "Zig & Sharko (YouTube)", "url": "https://www.youtube.com/results?search_query=Zig+et+Sharko+officiel"}, {"nom": "Les Schtroumpfs (YouTube)", "url": "https://www.youtube.com/results?search_query=Les+Schtroumpfs+officiel+français"}, {"nom": "T'choupi (YouTube)", "url": "https://www.youtube.com/results?search_query=Tchoupi+officiel"}, {"nom": "Trotro (YouTube)", "url": "https://www.youtube.com/results?search_query=Trotro+officiel"}, {"nom": "Pat' Patrouille (YouTube)", "url": "https://www.youtube.com/results?search_query=Pat+Patrouille+officiel+français"}, {"nom": "Pokémon (YouTube)", "url": "https://www.youtube.com/results?search_query=Pokémon+officiel+français+épisodes"}]}
+  ],
   "groupes": [
     {
       "nom": "Côte d'Ivoire",
@@ -117,7 +120,10 @@
         {"id": "OnePiece.us@FR", "nom": "One Piece"},
         {"id": "InazumaEleven.us@France", "nom": "Inazuma Eleven"},
         {"id": "YuGiOh.us@SD", "nom": "Yu-Gi-Oh!"},
-        {"id": "MrBeanAnimated.uk@FR", "nom": "Mr Bean (animé)", "listes": ["fr_rakuten"]}
+        {"id": "MrBeanAnimated.uk@FR", "nom": "Mr Bean (animé)", "listes": ["fr_rakuten"]},
+        {"id": "Caillou.fr@SD", "nom": "Caillou", "listes": ["fr"], "sources": ["cloudfront.net"]},
+        {"titre_source": "Wasabi la chaîne anime", "nom": "Wasabi (mangas)", "listes": ["fr_rakuten"], "sources": ["amagi.tv"]},
+        {"id": "PlutoTVANIMEGO.de@FR", "nom": "Pluto TV Anime Go"}
       ]
     },
     {

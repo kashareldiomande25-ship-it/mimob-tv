@@ -40,10 +40,13 @@ remarche revient. Un test où presque tout échoue (connexion coupée) est ignor
   (France 24, TV5Monde, Africanews, Euronews…), Arte, télévisions publiques
   d'Afrique francophone, et les chaînes gratuites de Pluto TV, Rakuten TV et
   Samsung TV Plus : dessins animés (Bob l'éponge, Schtroumpfs, Tortues
-  Ninja…, TiVi5Monde, Pokémon), musique (Trace Urban, Trace Sport Stars…),
+  Ninja…, TiVi5Monde, Pokémon, Caillou, Wasabi), musique (Trace Urban, Trace Sport Stars…),
   W9 (flux officiel, souvent réservé à la France), films 24h/24 et séries.
 - **RTI Play** : en haut de la liste, des liens vers le site officiel gratuit
-  de la RTI pour RTI 1, RTI 2 et La 3 (ils s'ouvrent dans le navigateur).
+  de la RTI pour RTI 1, RTI 2 et La 3, et vers l'appli RTI Play (Play Store
+  pour la télé, App Store pour l'iPhone).
+- **Dessins animés sur YouTube** : raccourcis vers les chaînes officielles
+  (Gulli, Okoo, Miraculous, Oggy, Zig & Sharko, Schtroumpfs, T'choupi…).
 - **Pas dedans** : A+ Ivoire, Télétoon+, Canal J, Gulli, Boomerang… sont
   payantes (Canal+) ou n'existent en ligne que sur des sites pirates.
 - **Films à la demande** : catalogue d'Internet Archive, des films libres de
