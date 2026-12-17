@@ -215,20 +215,32 @@ def entetes_pour(entree: dict) -> dict:
     return entetes
 
 
-def flux_repond(entree: dict, delai: float = 8.0, profondeur: int = 0) -> bool:
-    """Vérifie que l'adresse renvoie bien une playlist HLS ou un flux vidéo."""
+OK, DOUTEUX, MORT = "ok", "douteux", "mort"
+
+
+def etat_flux(entree: dict, delai: float = 10.0, profondeur: int = 0) -> str:
+    """'ok' si le flux répond ; 'douteux' s'il est bloqué ou lent depuis le lieu du test
+    (pays, robot, délai) mais peut marcher ailleurs ; 'mort' s'il est vraiment cassé."""
     url = entree["url"]
     try:
         req = urllib.request.Request(url, headers=entetes_pour(entree))
         with urllib.request.urlopen(req, timeout=delai) as rep:
-            if rep.status != 200:
-                return False
             type_contenu = rep.headers.get("Content-Type", "").lower()
             debut = rep.read(65536)
-    except (urllib.error.URLError, OSError, ValueError):
-        return False
+    except urllib.error.HTTPError as exc:
+        return MORT if exc.code in (404, 410) else DOUTEUX
+    except urllib.error.URLError as exc:
+        raison = exc.reason
+        if isinstance(raison, (TimeoutError, ConnectionResetError)) or "timed out" in str(raison):
+            return DOUTEUX
+        return MORT  # nom de domaine inconnu, connexion refusée, certificat invalide…
+    except (TimeoutError, ConnectionResetError):
+        return DOUTEUX
+    except (OSError, ValueError):
+        return MORT
     if b"#EXTM3U" not in debut[:1024]:
-        return "video" in type_contenu or "mp2t" in type_contenu or "octet-stream" in type_contenu
+        video = "video" in type_contenu or "mp2t" in type_contenu or "octet-stream" in type_contenu
+        return OK if video else DOUTEUX  # souvent une page « non disponible dans votre pays »
     texte = debut.decode("utf-8", "replace")
     # Playlist maîtresse : on vérifie aussi la première variante.
     if "#EXT-X-STREAM-INF" in texte and profondeur == 0:
@@ -236,9 +248,14 @@ def flux_repond(entree: dict, delai: float = 8.0, profondeur: int = 0) -> bool:
             ligne = ligne.strip()
             if ligne and not ligne.startswith("#"):
                 variante = dict(entree, url=urllib.parse.urljoin(url, ligne))
-                return flux_repond(variante, delai, profondeur + 1)
-        return False
-    return "#EXTINF" in texte or "#EXT-X-TARGETDURATION" in texte or "#EXT-X-STREAM-INF" in texte
+                return etat_flux(variante, delai, profondeur + 1)
+        return MORT
+    lisible = "#EXTINF" in texte or "#EXT-X-TARGETDURATION" in texte or "#EXT-X-STREAM-INF" in texte
+    return OK if lisible else MORT
+
+
+def flux_repond(entree: dict, delai: float = 10.0) -> bool:
+    return etat_flux(entree, delai) == OK
 
 
 def telecharger(url: str, delai: float = 30.0) -> str:
@@ -269,7 +286,7 @@ def logo_pour(config_id: str, tvg_id: str, logos: dict) -> str:
     return ""
 
 
-def construire(config: dict, verifier: bool = True, telecharge=telecharger, test=flux_repond) -> tuple[list[dict], list[str]]:
+def construire(config: dict, verifier: bool = True, telecharge=telecharger, test=etat_flux) -> tuple[list[dict], list[str]]:
     """Renvoie (chaînes retenues, noms des chaînes introuvables)."""
     noms_listes = sorted({l for g in config["groupes"] for c in g["chaines"] for l in listes_de(c, g)})
     flux_par_liste: dict[str, list[dict]] = {}
@@ -299,10 +316,15 @@ def construire(config: dict, verifier: bool = True, telecharge=telecharger, test
         chaine, liste = paire
         if not verifier:
             return chaine, liste[0]
+        douteux = None
         for e in liste[:4]:
-            if test(e):
+            resultat = test(e)
+            if resultat is True or resultat == OK:
                 return chaine, e
-        return chaine, None
+            if resultat == DOUTEUX and douteux is None:
+                douteux = e
+        # Bloqué ou lent depuis le lieu du test : gardé, il peut marcher chez l'utilisateur.
+        return chaine, douteux
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
         resultats = list(pool.map(choisir, a_tester))
@@ -518,6 +540,7 @@ def construire_site(sortie: Path, verifier: bool = True, telecharge=telecharger)
     (sortie / ".nojekyll").write_text("", encoding="utf-8")
     bilan = {"chaines": len(chaines), "films": len(catalogue["films"]), "indisponibles": absentes}
     journal(f"Site écrit dans {sortie} : {bilan['chaines']} chaînes, {bilan['films']} films")
+    journal("Chaînes retirées : " + (", ".join(absentes) or "aucune"))
     return bilan
 
 

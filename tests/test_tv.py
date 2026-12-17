@@ -105,6 +105,15 @@ class Selection(unittest.TestCase):
         self.assertEqual(chaines[1]["options"], ["#EXTVLCOPT:http-referrer=https://www.france24.com/"])
         self.assertNotIn("pirate", iptv.ecrire_m3u(chaines))
 
+    def test_flux_douteux_garde(self):
+        def test(e):
+            if "rti.example" in e["url"]:
+                return iptv.DOUTEUX
+            return iptv.MORT
+        chaines, absentes = iptv.construire(CONFIG, verifier=True, telecharge=faux_telechargement, test=test)
+        self.assertEqual(chaines[0]["url"], "https://rti.example.ci/live.m3u8")
+        self.assertIn("France 24 (hors ligne)", absentes)
+
     def test_verification_passe_au_flux_suivant(self):
         test = lambda e: "lent" in e["url"]  # noqa: E731
         chaines, absentes = iptv.construire(CONFIG, verifier=True, telecharge=faux_telechargement, test=test)
@@ -318,6 +327,7 @@ class VerificationDesFlux(unittest.TestCase):
             "/maitre.m3u8": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nvariante.m3u8\n",
             "/variante.m3u8": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg1.ts\n",
             "/casse.m3u8": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nabsente.m3u8\n",
+            "/bloque.m3u8": None,
         }
 
         class H(BaseHTTPRequestHandler):
@@ -326,6 +336,10 @@ class VerificationDesFlux(unittest.TestCase):
 
             def do_GET(self):
                 corps = pages.get(self.path)
+                if self.path == "/bloque.m3u8":
+                    self.send_response(403)
+                    self.end_headers()
+                    return
                 self.send_response(200 if corps else 404)
                 self.end_headers()
                 if corps:
@@ -347,6 +361,9 @@ class VerificationDesFlux(unittest.TestCase):
         self.assertTrue(iptv.flux_repond({"url": self.base + "/maitre.m3u8", "options": []}, delai=3))
         self.assertFalse(iptv.flux_repond({"url": self.base + "/casse.m3u8", "options": []}, delai=3))
         self.assertFalse(iptv.flux_repond({"url": self.base + "/rien.m3u8", "options": []}, delai=3))
+        self.assertEqual(iptv.etat_flux({"url": self.base + "/rien.m3u8", "options": []}, delai=3), iptv.MORT)
+        self.assertEqual(iptv.etat_flux({"url": self.base + "/bloque.m3u8", "options": []}, delai=3), iptv.DOUTEUX)
+        self.assertEqual(iptv.etat_flux({"url": "https://nexiste-pas.invalid/x.m3u8", "options": []}, delai=3), iptv.MORT)
 
 
 if __name__ == "__main__":
