@@ -1,0 +1,130 @@
+{
+  "_lisez_moi": "Liste des chaînes gardées dans la playlist. Chaque 'id' est l'identifiant iptv-org (Nom.pays, éventuellement @version). 'sources' limite une chaîne aux domaines de son éditeur. 'relais_exclus' écarte partout les sites qui rediffusent des chaînes sans en être l'éditeur ; les adresses IP nues sont aussi écartées. Ne gardez que des chaînes gratuites. Pour les services gratuits financés par la publicité (Pluto TV, Rakuten TV, Samsung TV Plus), 'listes' indique le fichier iptv-org à lire (fr_pluto, fr_rakuten, fr_samsung) et 'titre_source' le nom exact de la chaîne quand elle n'a pas d'identifiant.",
+  "titre": "Mimob TV — chaînes gratuites",
+  "epg": "",
+  "relais_exclus": ["freem3u.xyz", "cdn-redge.media", "pishow.tv", "tangotv.in", "aynaott.com", "smartplaytv.in", "raw.githubusercontent.com", "redbee.live"],
+  "groupes": [
+    {
+      "nom": "Côte d'Ivoire",
+      "chaines": [
+        {"id": "RTI1.ci", "nom": "RTI 1"},
+        {"id": "RTI2.ci", "nom": "RTI 2"},
+        {"id": "La3.ci", "nom": "La 3"},
+        {"id": "NCI.ci", "nom": "NCI"},
+        {"id": "LifeTV.ci", "nom": "Life TV"},
+        {"id": "7Info.ci", "nom": "7 Info"},
+        {"id": "TVAlBayane.ci", "nom": "TV Al Bayane"},
+        {"id": "RefletTV.ci", "nom": "Reflet TV"},
+        {"id": "IvoireChannel.ci", "nom": "Ivoire Channel"},
+        {"id": "AfrocultureTV.ci", "nom": "Afroculture TV"},
+        {"id": "MiracleTVPlus.ci", "nom": "Miracle TV+"},
+        {"id": "EcclesiaTV.ci", "nom": "Ecclesia TV"}
+      ]
+    },
+    {
+      "nom": "Infos en français",
+      "chaines": [
+        {"id": "France24.fr@French", "nom": "France 24", "sources": ["france24.com"]},
+        {"id": "TV5MondeInfo.fr", "nom": "TV5Monde Info", "sources": ["tv5monde.com"]},
+        {"id": "TV5MondeAfrica.fr", "nom": "TV5Monde Afrique"},
+        {"id": "AfricanewsFrench.fr", "nom": "Africanews", "sources": ["cdn-euronews.akamaized.net"]},
+        {"id": "Africa24.fr", "nom": "Africa 24"},
+        {"id": "EuronewsFrench.fr", "nom": "Euronews", "sources": ["cdn-euronews.akamaized.net", "wurl.com"]},
+        {"id": "BFMTV.fr", "nom": "BFM TV", "sources": ["bfmtv"]}
+      ]
+    },
+    {
+      "nom": "Culture",
+      "chaines": [
+        {"id": "arte.fr", "nom": "Arte", "sources": ["artesimulcast.akamaized.net"]},
+        {"id": "TV5MONDEChefs.fr", "nom": "TV5Monde Chefs"},
+        {"id": "Africa24Sport.fr", "nom": "Africa 24 Sport"}
+      ]
+    },
+    {
+      "nom": "Dessins animés",
+      "listes": ["fr_pluto"],
+      "chaines": [
+        {"titre_source": "Pluto TV Junior", "nom": "Pluto TV Junior"},
+        {"titre_source": "Pluto TV Kids Club", "nom": "Pluto TV Kids Club"},
+        {"id": "PlutoTVToons.de@FR", "nom": "Pluto TV Toons"},
+        {"id": "PlutoTVRetroToons.de@FR", "nom": "Pluto TV Retro Toons"},
+        {"id": "PlutoTVSuperKids.de@FR", "nom": "Pluto TV Super Kids"},
+        {"id": "PlutoTVKidsClassics.de@FR", "nom": "Pluto TV Kids Classics"},
+        {"titre_source": "Bob l'éponge", "nom": "Bob l'éponge"},
+        {"titre_source": "Les Schtroumpfs", "nom": "Les Schtroumpfs"},
+        {"titre_source": "Tortues Ninja TV", "nom": "Tortues Ninja"},
+        {"titre_source": "Doraemon", "nom": "Doraemon"},
+        {"titre_source": "Olive & Tom", "nom": "Olive & Tom"},
+        {"titre_source": "Beyblade", "nom": "Beyblade"},
+        {"titre_source": "Digimon Adventure", "nom": "Digimon Adventure"},
+        {"titre_source": "Charlotte aux Fraises", "nom": "Charlotte aux Fraises"},
+        {"titre_source": "Barbie & Friends", "nom": "Barbie & Friends"},
+        {"titre_source": "Mattel Junior", "nom": "Mattel Junior"},
+        {"id": "DetectiveConan.us@France", "nom": "Détective Conan"},
+        {"id": "OnePiece.us@FR", "nom": "One Piece"},
+        {"id": "InazumaEleven.us@France", "nom": "Inazuma Eleven"},
+        {"id": "YuGiOh.us@SD", "nom": "Yu-Gi-Oh!"},
+        {"id": "MrBeanAnimated.uk@FR", "nom": "Mr Bean (animé)", "listes": ["fr_rakuten"]}
+      ]
+    },
+    {
+      "nom": "Films 24h/24",
+      "listes": ["fr_pluto"],
+      "chaines": [
+        {"id": "CinebyPlutoTV.de@FR", "nom": "Ciné by Pluto TV"},
+        {"id": "CineActionbyPlutoTV.de@FR", "nom": "Ciné Action"},
+        {"id": "CineRomancebyPlutoTV.de@FR", "nom": "Ciné Romance"},
+        {"id": "CineThrillersbyPlutoTV.de@FR", "nom": "Ciné Thrillers"},
+        {"id": "CineSciFibyPlutoTV.de@FR", "nom": "Ciné Sci-Fi"},
+        {"id": "CineWesternbyPlutoTV.de@FR", "nom": "Ciné Western"},
+        {"id": "CineRetrobyPlutoTV.de@FR", "nom": "Ciné Rétro"},
+        {"id": "CineCatastrophebyPlutoTV.de@FR", "nom": "Ciné Catastrophe"},
+        {"id": "CinedAsiebyPlutoTV.de@FR", "nom": "Ciné d'Asie"},
+        {"id": "CineHorreurbyPlutoTV.de@FR", "nom": "Ciné Horreur"},
+        {"id": "PlutoTVFrenchCollection.de@FR", "nom": "Pluto TV French Collection"},
+        {"titre_source": "Mytime Movies", "nom": "Mytime Movies", "listes": ["fr_samsung"]}
+      ]
+    },
+    {
+      "nom": "Séries et divertissement",
+      "listes": ["fr_pluto"],
+      "chaines": [
+        {"id": "SeriesbyPlutoTV.de@FR", "nom": "Séries by Pluto TV"},
+        {"id": "PlutoTVComedie.de@FR", "nom": "Pluto TV Comédie"},
+        {"id": "PlutoTVComediesCultes.de@FR", "nom": "Pluto TV Comédies Cultes"},
+        {"id": "PlutoTVAventure.de@FR", "nom": "Pluto TV Aventure"},
+        {"id": "PlutoTVAnimaux.de@FR", "nom": "Pluto TV Animaux"},
+        {"id": "PlutoTVHistoire.de@FR", "nom": "Pluto TV Histoire"},
+        {"id": "PlutoTVCuisine.de@FR", "nom": "Pluto TV Cuisine"},
+        {"titre_source": "C'est pas sorcier", "nom": "C'est pas sorcier"},
+        {"titre_source": "INA Ardivision", "nom": "INA", "listes": ["fr_rakuten"]},
+        {"titre_source": "FilmRise Séries France", "nom": "FilmRise Séries", "listes": ["fr_rakuten"]}
+      ]
+    },
+    {
+      "nom": "Afrique francophone",
+      "chaines": [
+        {"id": "CRTV.cm", "nom": "CRTV (Cameroun)"},
+        {"id": "CRTVNews.cm", "nom": "CRTV News (Cameroun)"},
+        {"id": "RTB.bf", "nom": "RTB (Burkina Faso)"},
+        {"id": "ORTBTV.bj", "nom": "ORTB (Bénin)"},
+        {"id": "TVT.tg", "nom": "TVT (Togo)"},
+        {"id": "ORTM1.ml", "nom": "ORTM 1 (Mali)"},
+        {"id": "TeleSahel.ne", "nom": "Télé Sahel (Niger)"},
+        {"id": "TeleCongo.cg", "nom": "Télé Congo"},
+        {"id": "RTNC.cd", "nom": "RTNC (RD Congo)"}
+      ]
+    },
+    {
+      "nom": "International (anglais)",
+      "chaines": [
+        {"id": "France24.fr@English", "nom": "France 24 English", "sources": ["france24.com"]},
+        {"id": "AlJazeera.qa@English", "nom": "Al Jazeera English", "sources": ["getaj.net"]},
+        {"id": "DW.de@English", "nom": "DW English", "sources": ["dwamdstream"]},
+        {"id": "AfricanewsEnglish.fr", "nom": "Africanews English", "sources": ["cdn-euronews.akamaized.net"]}
+      ]
+    }
+  ],
+  "manuelles": []
+}

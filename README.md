@@ -1,0 +1,58 @@
+# Mimob TV
+
+Chaînes en direct et films **gratuits et légaux** à regarder sur la télévision.
+
+## Le lien à ouvrir sur la télé
+
+**https://kashareldiomande25-ship-it.github.io/mimob-tv/**
+
+1. Sur la TV, ouvrez le navigateur : application « Internet » (Samsung),
+   « Navigateur Web » (LG), ou *TV Bro* depuis le Play Store (Android TV).
+2. Tapez l'adresse ci-dessus, puis ajoutez-la aux favoris.
+3. **Chaînes** : flèches haut/bas, OK pour lire. **Films** (menu en haut) :
+   flèches dans les quatre sens, OK pour lancer, Retour pour revenir.
+
+Avec une application IPTV (TiviMate, SS IPTV, VLC, Kodi…), utilisez plutôt :
+
+- chaînes : `https://kashareldiomande25-ship-it.github.io/mimob-tv/playlist.m3u`
+- films : `https://kashareldiomande25-ship-it.github.io/mimob-tv/films.m3u`
+
+## Ce qu'il y a dedans
+
+- **Chaînes en direct** : Côte d'Ivoire (RTI 1, 7 Info…), infos en français
+  (France 24, TV5Monde, Africanews, Euronews…), Arte, télévisions publiques
+  d'Afrique francophone, et les chaînes gratuites de Pluto TV, Rakuten TV et
+  Samsung TV Plus : dessins animés (Bob l'éponge, Schtroumpfs, Tortues
+  Ninja…), films 24h/24 et séries.
+- **Films à la demande** : catalogue d'Internet Archive, des films libres de
+  droits (classiques, dessins animés anciens, westerns, science-fiction…).
+
+Aucune chaîne payante (Canal+, beIN, Boomerang…) ni film pirate.
+
+## Mise à jour automatique
+
+GitHub reconstruit le site **chaque jour** et à chaque modification
+(onglet *Actions*, « Publier Mimob TV ») : les flux sont testés, les chaînes
+hors ligne retirées, le catalogue de films renouvelé. Rien à faire.
+
+## Modifier
+
+- `chaines.json` : liste des chaînes (identifiants iptv-org).
+- `films.json` : rayons du catalogue de films (recherches Internet Archive).
+
+Sur un ordinateur avec Python 3.11 ou plus :
+
+```
+python iptv.py site --sortie _site     # génère le site complet
+python iptv.py servir --port 8080      # serveur local : http://localhost:8080/
+python -m unittest discover -s tests   # tests
+```
+
+## Limites
+
+- Pluto TV, Rakuten TV et Samsung TV Plus ne sont officiellement proposés que
+  dans certains pays : leurs chaînes peuvent rester noires depuis la Côte
+  d'Ivoire.
+- Les films libres de droits sont surtout anciens, souvent en anglais ou muets.
+- Les navigateurs des TV anciennes lisent mal certaines chaînes : une
+  application IPTV est alors plus fiable.

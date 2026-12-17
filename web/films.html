@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimob TV — Films gratuits</title>
+<style>
+  :root { color-scheme: dark; --fond:#0e1116; --panneau:#171b22; --texte:#eef1f5; --doux:#9aa4b2; --accent:#FFA500; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fond); color:var(--texte); }
+  header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:.6rem 1.25rem; align-items:center; padding:.75rem 1.25rem; background:var(--panneau); border-bottom:1px solid #262c36; }
+  h1 { font-size:1.25rem; margin:0; }
+  h1 span { color:var(--accent); }
+  header nav a { color:var(--doux); text-decoration:none; padding:.3rem .7rem; border-radius:6px; }
+  header nav a[aria-current] { color:#111; background:var(--accent); }
+  header nav a:focus { outline:3px solid var(--accent); outline-offset:2px; }
+  input[type=search] { flex:1 1 220px; max-width:420px; font:inherit; color:inherit; background:#0b0d11; border:1px solid #333b48; border-radius:8px; padding:.45rem .75rem; }
+  input[type=search]:focus { outline:3px solid var(--accent); }
+  .lien { color:var(--doux); font-size:.85rem; width:100%; }
+  .lien code { color:var(--texte); background:#0b0d11; padding:.1rem .4rem; border-radius:4px; user-select:all; }
+  main { padding:.5rem 0 2rem; }
+  h2 { font-size:1.05rem; margin:1.2rem 1.25rem .5rem; }
+  .rangee { display:flex; gap:.8rem; overflow-x:auto; padding:.4rem 1.25rem .8rem; scroll-behavior:smooth; scrollbar-width:none; }
+  .film { flex:none; width:180px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; border-radius:10px; }
+  .film img { display:block; width:180px; height:240px; object-fit:cover; border-radius:10px; background:#222833; }
+  .film span { display:block; font-size:.85rem; margin-top:.35rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .film small { color:var(--doux); }
+  .film:focus, .film:hover { outline:none; }
+  .film:focus img, .film:hover img { outline:4px solid var(--accent); outline-offset:2px; }
+  .film:focus { transform:scale(1.04); transition:transform .12s; }
+  #message { margin:2rem 1.25rem; color:var(--doux); }
+  #lecteur { position:fixed; inset:0; z-index:5; background:#000; display:flex; flex-direction:column; }
+  #lecteur[hidden] { display:none; }
+  #lecteur video { flex:1; width:100%; min-height:0; background:#000; }
+  #infos { padding:.8rem 1.25rem; background:var(--panneau); display:flex; gap:1rem; align-items:flex-start; }
+  #infos div { flex:1; min-width:0; }
+  #infos h3 { margin:0 0 .25rem; font-size:1.1rem; }
+  #infos p { margin:0; color:var(--doux); font-size:.9rem; max-height:3.9em; overflow:hidden; }
+  #fermer { font:inherit; color:#111; background:var(--accent); border:0; border-radius:8px; padding:.5rem 1rem; cursor:pointer; }
+  #fermer:focus { outline:3px solid #fff; }
+  @media (max-width:720px) { .film, .film img { width:130px; } .film img { height:175px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mimob <span>TV</span></h1>
+  <nav><a href="./">Chaînes</a> <a href="films.html" aria-current="page">Films</a></nav>
+  <input id="recherche" type="search" placeholder="Rechercher un film…" aria-label="Rechercher un film">
+  <div class="lien">Films libres de droits (Internet Archive), mis à jour chaque jour. Playlist pour l'application IPTV : <code id="adresse"></code></div>
+</header>
+<main id="catalogue"><p id="message">Chargement du catalogue…</p></main>
+
+<div id="lecteur" hidden>
+  <video id="video" controls playsinline preload="metadata"></video>
+  <div id="infos">
+    <div><h3 id="titre"></h3><p id="resume"></p></div>
+    <button id="fermer" type="button">Retour</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const catalogueEl = document.getElementById("catalogue");
+  const recherche = document.getElementById("recherche");
+  const lecteur = document.getElementById("lecteur");
+  const video = document.getElementById("video");
+  document.getElementById("adresse").textContent = new URL("films.m3u", location.href).href;
+  let donnees = { rayons: [], films: {} };
+  let filmCourant = null;
+  let dernierFocus = null;
+
+  const sansAccents = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cle = id => "mimob-film-" + id;
+  const enCours = () => JSON.parse(localStorage.getItem("mimob-films-en-cours") || "[]");
+
+  function carte(f) {
+    const b = document.createElement("button");
+    b.className = "film";
+    b.type = "button";
+    b.dataset.id = f.id;
+    const img = document.createElement("img");
+    img.src = f.affiche; img.alt = ""; img.loading = "lazy";
+    img.onerror = () => img.removeAttribute("src");
+    const titre = document.createElement("span");
+    titre.textContent = f.titre;
+    const an = document.createElement("small");
+    an.textContent = f.annee || " ";
+    titre.title = f.titre;
+    b.append(img, titre, an);
+    b.addEventListener("click", () => ouvrir(f, b));
+    return b;
+  }
+
+  function rangee(nom, ids) {
+    const films = ids.map(id => donnees.films[id]).filter(Boolean);
+    if (!films.length) return;
+    const h = document.createElement("h2");
+    h.textContent = nom;
+    const r = document.createElement("div");
+    r.className = "rangee";
+    films.forEach(f => r.append(carte(f)));
+    catalogueEl.append(h, r);
+  }
+
+  function afficher() {
+    catalogueEl.textContent = "";
+    const q = sansAccents(recherche.value.trim());
+    if (q) {
+      const ids = Object.values(donnees.films).filter(f => sansAccents(f.titre).includes(q)).map(f => f.id);
+      if (ids.length) rangee("Résultats pour « " + recherche.value.trim() + " »", ids);
+      else catalogueEl.innerHTML = '<p id="message">Aucun film trouvé.</p>';
+      return;
+    }
+    rangee("Continuer à regarder", enCours());
+    donnees.rayons.forEach(r => rangee(r.nom, r.films));
+    if (!donnees.rayons.length) catalogueEl.innerHTML = '<p id="message">Catalogue en préparation, réessayez dans une minute.</p>';
+  }
+
+  function ouvrir(f, bouton) {
+    filmCourant = f;
+    dernierFocus = bouton;
+    document.getElementById("titre").textContent = f.titre + (f.annee ? " (" + f.annee + ")" : "");
+    document.getElementById("resume").textContent = f.resume || "";
+    lecteur.hidden = false;
+    video.src = f.video || ("film/" + encodeURIComponent(f.id) + "/video");
+    video.play().catch(() => {});
+    document.getElementById("fermer").focus();
+    history.pushState({ film: f.id }, "");
+  }
+
+  function fermer(depuisHistorique) {
+    if (lecteur.hidden) return;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    lecteur.hidden = true;
+    filmCourant = null;
+    afficher();
+    const retour = dernierFocus && document.querySelector('.film[data-id="' + CSS.escape(dernierFocus.dataset.id) + '"]');
+    (retour || document.querySelector(".film"))?.focus();
+    if (!depuisHistorique) history.back();
+  }
+
+  // Reprise de lecture : position mémorisée sur cet appareil.
+  video.addEventListener("loadedmetadata", () => {
+    const pos = Number(localStorage.getItem(cle(filmCourant?.id)) || 0);
+    if (pos > 30 && pos < video.duration - 60) video.currentTime = pos;
+  });
+  let derniereSauvegarde = 0;
+  video.addEventListener("timeupdate", () => {
+    if (!filmCourant || Date.now() - derniereSauvegarde < 5000) return;
+    derniereSauvegarde = Date.now();
+    const id = filmCourant.id;
+    const fini = video.duration && video.currentTime > video.duration - 60;
+    let liste = enCours().filter(x => x !== id);
+    if (fini) localStorage.removeItem(cle(id));
+    else { localStorage.setItem(cle(id), Math.floor(video.currentTime)); liste.unshift(id); }
+    localStorage.setItem("mimob-films-en-cours", JSON.stringify(liste.slice(0, 20)));
+  });
+  video.addEventListener("error", () => {
+    if (filmCourant) document.getElementById("resume").textContent = "Ce film ne peut pas être lu pour le moment. Essayez-en un autre.";
+  });
+
+  document.getElementById("fermer").addEventListener("click", () => fermer(false));
+  window.addEventListener("popstate", () => fermer(true));
+
+  // Navigation à la télécommande : gauche/droite dans un rayon, haut/bas entre rayons.
+  document.addEventListener("keydown", e => {
+    if (!lecteur.hidden) {
+      if (e.key === "Escape" || e.key === "Backspace" || e.key === "GoBack") { e.preventDefault(); fermer(false); }
+      return;
+    }
+    const actif = document.activeElement;
+    if (actif === recherche) {
+      if (e.key === "ArrowDown" || e.key === "Enter") { document.querySelector(".film")?.focus(); e.preventDefault(); }
+      return;
+    }
+    if (!actif || !actif.classList.contains("film")) {
+      if (e.key.startsWith("Arrow")) { document.querySelector(".film")?.focus(); e.preventDefault(); }
+      return;
+    }
+    const rangees = [...document.querySelectorAll(".rangee")];
+    const r = rangees.indexOf(actif.parentElement);
+    const cartes = [...actif.parentElement.children];
+    const i = cartes.indexOf(actif);
+    let cible = null;
+    if (e.key === "ArrowRight") cible = cartes[i + 1];
+    if (e.key === "ArrowLeft") cible = cartes[i - 1];
+    if (e.key === "ArrowDown" && rangees[r + 1]) { const c = rangees[r + 1].children; cible = c[Math.min(i, c.length - 1)]; }
+    if (e.key === "ArrowUp") {
+      if (rangees[r - 1]) { const c = rangees[r - 1].children; cible = c[Math.min(i, c.length - 1)]; }
+      else cible = recherche;
+    }
+    if (cible) {
+      e.preventDefault();
+      cible.focus();
+      if (cible.classList.contains("film")) cible.scrollIntoView({ block: "center", inline: "center" });
+    }
+  });
+
+  let minuterie;
+  recherche.addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(afficher, 250); });
+
+  fetch("films.json").then(r => r.json()).then(d => {
+    donnees = d;
+    afficher();
+    document.querySelector(".film")?.focus();
+  }).catch(() => { catalogueEl.innerHTML = '<p id="message">Impossible de charger le catalogue.</p>'; });
+})();
+</script>
+</body>
+</html>

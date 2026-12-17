@@ -1,0 +1,13 @@
+{
+  "_lisez_moi": "Rayons du catalogue de films à la demande. Chaque 'requete' est une recherche Internet Archive (https://archive.org/advancedsearch.php) ; seuls des films libres de droits ou dont l'auteur autorise la diffusion y figurent. 'nombre' limite les films par rayon, triés par popularité.",
+  "exclure": "subject:(adult OR erotic OR erotica OR sexploitation OR nudity OR xxx)",
+  "rayons": [
+    {"nom": "Films en français", "requete": "mediatype:movies AND collection:(feature_films OR moviesandfilms) AND language:(french OR fre OR fra OR français)", "nombre": 60},
+    {"nom": "Grands classiques", "requete": "mediatype:movies AND collection:feature_films", "nombre": 120},
+    {"nom": "Dessins animés classiques", "requete": "mediatype:movies AND collection:classic_cartoons", "nombre": 80},
+    {"nom": "Comédies", "requete": "mediatype:movies AND collection:comedy_films", "nombre": 60},
+    {"nom": "Science-fiction et horreur", "requete": "mediatype:movies AND collection:SciFi_Horror", "nombre": 60},
+    {"nom": "Films noirs", "requete": "mediatype:movies AND collection:Film_Noir", "nombre": 40},
+    {"nom": "Westerns", "requete": "mediatype:movies AND collection:feature_films AND subject:western", "nombre": 40}
+  ]
+}
